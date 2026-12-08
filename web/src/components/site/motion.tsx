@@ -23,8 +23,6 @@ export function MotionRoot() {
 	}, []);
 
 	useEffect(() => {
-		const root = document.documentElement;
-		const frame = requestAnimationFrame(() => root.classList.add("lp-ready"));
 		const io = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
@@ -37,9 +35,8 @@ export function MotionRoot() {
 		);
 		for (const el of document.querySelectorAll(".lp [data-io]")) io.observe(el);
 		return () => {
-			cancelAnimationFrame(frame);
 			io.disconnect();
-			root.classList.remove("lp-js", "lp-ready");
+			document.documentElement.classList.remove("lp-js");
 		};
 	}, []);
 

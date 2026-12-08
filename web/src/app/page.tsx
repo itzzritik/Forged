@@ -6,7 +6,7 @@ import { Compare } from "@/components/site/compare";
 import { Install } from "@/components/site/copy";
 import { REPO } from "@/components/site/data";
 import { HeroDemo } from "@/components/site/hero-demo";
-import { Arrow, ArrowLink, Facts, RailH, Strip } from "@/components/site/kit";
+import { Arrow, ArrowLink, Facts, RailH, Strip, Title } from "@/components/site/kit";
 import { Lines, Tick } from "@/components/site/motion";
 import { Site } from "@/components/site/shell";
 import { SigningDemo } from "@/components/site/signing-demo";
@@ -31,16 +31,16 @@ function Hero() {
 	return (
 		<section className="hero">
 			<div className="lp-frame">
-				<div className="strip">
+				<div className="strip" data-anim style={{ "--d": "50ms" } as CSSProperties}>
 					<span className="strip-label">One vault · Every key · Every machine</span>
 				</div>
-				<Lines as="h1" className="lp-h1" delay={120} lines={["Your SSH keys, encrypted.", "On every machine you use."]} />
-				<p className="hero-sub" data-io data-rise style={{ "--d": "420ms" } as CSSProperties}>
+				<Title lines={["Your SSH keys, encrypted.", "On every machine you use."]} words />
+				<p className="hero-sub" data-anim style={{ "--d": "550ms" } as CSSProperties}>
 					<span>Forged keeps every private key in an encrypted vault instead of plain files in ~/.ssh.</span>{" "}
 					<span>Its agent hands SSH and Git the right key for each host, and signs your commits.</span>{" "}
 					<span>Sync is end-to-end encrypted, so the server only ever holds ciphertext.</span>
 				</p>
-				<div className="hero-cta" data-io data-rise style={{ "--d": "540ms" } as CSSProperties}>
+				<div className="hero-cta" data-anim style={{ "--d": "700ms" } as CSSProperties}>
 					<Link className="btn" href="/docs">
 						Get started
 						<Arrow />

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { REPO } from "@/components/site/data";
-import { Arrow, ArrowLink, RailH, Strip } from "@/components/site/kit";
+import { Arrow, ArrowLink, RailH, Strip, Title } from "@/components/site/kit";
 import { Lines } from "@/components/site/motion";
 import { Site } from "@/components/site/shell";
 import { Slab } from "@/components/site/slab";
@@ -80,15 +80,15 @@ export default function SecurityPage() {
 		<Site>
 			<section className="hero" data-page>
 				<div className="lp-frame">
-					<div className="strip">
+					<div className="strip" data-anim style={{ "--d": "50ms" } as CSSProperties}>
 						<span className="strip-label">Security</span>
 					</div>
-					<Lines as="h1" className="lp-h1" delay={120} lines={["Your keys are locked", "before they leave", "your machine."]} />
-					<p className="hero-sub" data-io data-rise style={{ "--d": "420ms" } as CSSProperties}>
+					<Title lines={["Your keys are locked", "before they leave", "your machine."]} />
+					<p className="hero-sub" data-anim style={{ "--d": "320ms" } as CSSProperties}>
 						Forged encrypts your vault on your own device, with a key only your master password can derive. The server stores ciphertext it has no way to
 						open. This page shows how that works, and where the limits are.
 					</p>
-					<div className="hero-cta" data-io data-rise style={{ "--d": "540ms" } as CSSProperties}>
+					<div className="hero-cta" data-anim style={{ "--d": "440ms" } as CSSProperties}>
 						<Link className="btn" href="/docs">
 							Get started
 							<Arrow />

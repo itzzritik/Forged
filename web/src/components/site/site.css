@@ -1482,6 +1482,12 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 	z-index: -1;
 	width: 100%;
 	height: 112%;
+	opacity: 0;
+	transition: opacity 0.9s ease-out;
+}
+/* The sky fades in over the matching gradient once its first frame is drawn. */
+.backdrop[data-live] {
+	opacity: 1;
 }
 /* In the dark theme the sky steps back so the terminal stays the brightest thing on the page. */
 :root.dark .desk {
@@ -3021,32 +3027,24 @@ button.t-row:not([data-sel]):hover {
 	color: var(--ink);
 }
 
-/* ---------- page-load choreography ---------- */
+/* ---------- first-fold entrance ---------- */
 
-.lp-js .lp-rails .rail-v {
-	transform: scaleY(0);
-	transition: transform 1.5s var(--out) 0.1s;
+/* Plain CSS in the server HTML: it starts with the first paint and never waits for scripts.
+   The header and rails are simply there; only the first fold's content rises. */
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(28px);
+	}
 }
-.lp-js .lp-rails .rail-hatch {
-	opacity: 0;
-	transition: opacity 1.4s ease-out 0.5s;
+.lp [data-anim] {
+	animation: rise-in var(--t, 0.7s) cubic-bezier(0.22, 1, 0.36, 1)
+		var(--d, 0s) backwards;
 }
-.lp-js.lp-ready .lp-rails .rail-v {
-	transform: none;
-}
-.lp-js.lp-ready .lp-rails .rail-hatch {
-	opacity: 1;
-}
-.lp-js .lp-header {
-	opacity: 0;
-	transform: translateY(-10px);
-	transition:
-		opacity 0.8s var(--out),
-		transform 0.8s var(--out);
-}
-.lp-js.lp-ready .lp-header {
-	opacity: 1;
-	transform: none;
+.lp .word {
+	--t: 0.75s;
+
+	display: inline-block;
 }
 
 /* ---------- responsive ---------- */

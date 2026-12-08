@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, Fragment, type ReactNode } from "react";
 
 // The TUI wordmark (cli/internal/tui/ui/wordmark.go), kept as its half-block rows so the site and the terminal draw the same letters.
 const WORDMARK = ["█▀▀ █▀█ █▀█ █▀▀▀ █▀▀ █▀▄", "█▀  █ █ █▀▄ █ ▀█ █▀▀ █ █", "▀   ▀▀▀ ▀ ▀ ▀▀▀▀ ▀▀▀ ▀▀ "];
@@ -83,6 +83,29 @@ export function Strip({ accent = true, facts, label }: { accent?: boolean; facts
 				</dl>
 			)}
 		</div>
+	);
+}
+
+// The first-fold headline. Its entrance is plain CSS in the server HTML, so it plays with the first paint instead of waiting for scripts.
+// With `words` every word rises on its own, 70ms apart; without it the headline rises as one block.
+export function Title({ lines, words }: { lines: string[]; words?: boolean }) {
+	let word = 0;
+	return (
+		<h1 className="lp-h1" data-anim={words ? undefined : ""} style={words ? undefined : ({ "--d": "200ms" } as CSSProperties)}>
+			{lines.map((line) => (
+				<span className="line" key={line}>
+					{words
+						? line.split(" ").map((text, i) => (
+								<Fragment key={`${text}-${i}`}>
+									<span className="word" data-anim style={{ "--d": `${200 + 70 * word++}ms` } as CSSProperties}>
+										{text}
+									</span>{" "}
+								</Fragment>
+							))
+						: `${line} `}
+				</span>
+			))}
+		</h1>
 	);
 }
 
