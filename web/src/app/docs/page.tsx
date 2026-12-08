@@ -3,8 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Install } from "@/components/site/copy";
 import { REPO } from "@/components/site/data";
-import { Arrow, RailH } from "@/components/site/kit";
-import { Lines } from "@/components/site/motion";
+import { Arrow, RailH, Title } from "@/components/site/kit";
 import { Callout, Term } from "@/components/site/prose";
 import { Site } from "@/components/site/shell";
 import { Slab } from "@/components/site/slab";
@@ -33,14 +32,14 @@ export default function DocsPage() {
 		<Site>
 			<section className="hero" data-page>
 				<div className="lp-frame">
-					<div className="strip">
+					<div className="strip" data-anim style={{ "--d": "50ms" } as CSSProperties}>
 						<span className="strip-label">Documentation</span>
 					</div>
-					<Lines as="h1" className="lp-h1" delay={120} lines={["Set up once.", "SSH and Git just work."]} />
-					<p className="hero-sub" data-io data-rise style={{ "--d": "420ms" } as CSSProperties}>
+					<Title lines={["Set up once.", "SSH and Git just work."]} />
+					<p className="hero-sub" data-anim style={{ "--d": "320ms" } as CSSProperties}>
 						Install Forged, bring your keys in and let the agent do the rest. This page takes you from the first run to signed commits and sync.
 					</p>
-					<div className="hero-cta" data-io data-rise style={{ "--d": "540ms" } as CSSProperties}>
+					<div className="hero-cta" data-anim style={{ "--d": "440ms" } as CSSProperties}>
 						<Install />
 						<a className="btn" data-kind="outline" href={REPO}>
 							View on GitHub

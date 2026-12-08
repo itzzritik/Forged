@@ -88,7 +88,7 @@ export function HeroDemo() {
 	);
 
 	return (
-		<div className="desk" data-io data-rise style={{ "--d": "350ms" } as CSSProperties}>
+		<div className="desk" data-anim style={{ "--d": "500ms", "--t": "0.8s" } as CSSProperties}>
 			<Backdrop mood="dusk" seed={0.3} />
 			<div className="modebar">
 				<div className="modes">

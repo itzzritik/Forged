@@ -94,101 +94,128 @@ export type Mood = keyof typeof MOODS;
 const FRAME_MS = 33;
 const MAX_PIXELS = 600_000;
 
+// Compiles the shader and keeps the sky moving while it is on screen. Returns its cleanup.
+function paint(canvas: HTMLCanvasElement, mood: Mood, seed: number) {
+	const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+	if (!gl) return;
+
+	const compile = (type: number, source: string) => {
+		const shader = gl.createShader(type) as WebGLShader;
+		gl.shaderSource(shader, source);
+		gl.compileShader(shader);
+		return shader;
+	};
+	const program = gl.createProgram() as WebGLProgram;
+	gl.attachShader(program, compile(gl.VERTEX_SHADER, VERT));
+	gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAG));
+	gl.linkProgram(program);
+	// Without a working program the CSS gradient behind the canvas stays visible.
+	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+		canvas.style.display = "none";
+		return;
+	}
+	// biome-ignore lint/correctness/useHookAtTopLevel: a WebGL call, not a React hook.
+	gl.useProgram(program);
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+	const at = gl.getAttribLocation(program, "p");
+	gl.enableVertexAttribArray(at);
+	gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+
+	const uniform = (name: string) => gl.getUniformLocation(program, name);
+	const palette = MOODS[mood];
+	gl.uniform3fv(uniform("uTop"), hex(palette.top));
+	gl.uniform3fv(uniform("uMid"), hex(palette.mid));
+	gl.uniform3fv(uniform("uLow"), hex(palette.low));
+	gl.uniform3fv(uniform("uSun"), hex(palette.sun));
+	gl.uniform3fv(uniform("uRidge"), hex(palette.ridge));
+	gl.uniform1f(uniform("uSeed"), seed);
+	const uRes = uniform("uRes");
+	const uTime = uniform("uTime");
+	const uPtr = uniform("uPtr");
+
+	const still = reducedMotion();
+	let frame = 0;
+	let last = 0;
+	let visible = false;
+	let pointer = 0;
+	let eased = 0;
+
+	const draw = (now: number) => {
+		eased += (pointer - eased) * 0.06;
+		gl.uniform1f(uTime, still ? 40 : now / 1000 + seed * 20);
+		gl.uniform2f(uPtr, eased, 0);
+		gl.drawArrays(gl.TRIANGLES, 0, 3);
+	};
+	const resize = () => {
+		const width = canvas.clientWidth;
+		const height = canvas.clientHeight;
+		if (!(width && height)) return;
+		const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (width * height)));
+		canvas.width = Math.round(width * scale);
+		canvas.height = Math.round(height * scale);
+		gl.viewport(0, 0, canvas.width, canvas.height);
+		gl.uniform2f(uRes, canvas.width, canvas.height);
+		draw(performance.now());
+		canvas.dataset.live = "";
+	};
+	const loop = (now: number) => {
+		frame = requestAnimationFrame(loop);
+		if (now - last < FRAME_MS) return;
+		last = now;
+		draw(now);
+	};
+	const onMove = (event: PointerEvent) => {
+		const box = canvas.getBoundingClientRect();
+		pointer = ((event.clientX - box.left) / box.width) * 2 - 1;
+	};
+
+	const sizes = new ResizeObserver(resize);
+	sizes.observe(canvas);
+	const io = new IntersectionObserver(([entry]) => {
+		visible = entry.isIntersecting;
+		cancelAnimationFrame(frame);
+		if (visible && !still) frame = requestAnimationFrame(loop);
+	});
+	io.observe(canvas);
+	const host = canvas.parentElement;
+	host?.addEventListener("pointermove", onMove);
+
+	return () => {
+		cancelAnimationFrame(frame);
+		sizes.disconnect();
+		io.disconnect();
+		host?.removeEventListener("pointermove", onMove);
+		gl.deleteProgram(program);
+	};
+}
+
 export function Backdrop({ mood = "dusk", seed = 0 }: { mood?: Mood; seed?: number }) {
 	const ref = useRef<HTMLCanvasElement>(null);
 
 	useEffect(() => {
 		const canvas = ref.current;
-		const gl = canvas?.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-		if (!(canvas && gl)) return;
-
-		const compile = (type: number, source: string) => {
-			const shader = gl.createShader(type) as WebGLShader;
-			gl.shaderSource(shader, source);
-			gl.compileShader(shader);
-			return shader;
-		};
-		const program = gl.createProgram() as WebGLProgram;
-		gl.attachShader(program, compile(gl.VERTEX_SHADER, VERT));
-		gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAG));
-		gl.linkProgram(program);
-		// Without a working program the CSS gradient behind the canvas stays visible.
-		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-			canvas.style.display = "none";
-			return;
-		}
-		// biome-ignore lint/correctness/useHookAtTopLevel: a WebGL call, not a React hook.
-		gl.useProgram(program);
-		gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-		const at = gl.getAttribLocation(program, "p");
-		gl.enableVertexAttribArray(at);
-		gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-
-		const uniform = (name: string) => gl.getUniformLocation(program, name);
-		const palette = MOODS[mood];
-		gl.uniform3fv(uniform("uTop"), hex(palette.top));
-		gl.uniform3fv(uniform("uMid"), hex(palette.mid));
-		gl.uniform3fv(uniform("uLow"), hex(palette.low));
-		gl.uniform3fv(uniform("uSun"), hex(palette.sun));
-		gl.uniform3fv(uniform("uRidge"), hex(palette.ridge));
-		gl.uniform1f(uniform("uSeed"), seed);
-		const uRes = uniform("uRes");
-		const uTime = uniform("uTime");
-		const uPtr = uniform("uPtr");
-
-		const still = reducedMotion();
-		let frame = 0;
-		let last = 0;
-		let visible = false;
-		let pointer = 0;
-		let eased = 0;
-
-		const draw = (now: number) => {
-			eased += (pointer - eased) * 0.06;
-			gl.uniform1f(uTime, still ? 40 : now / 1000 + seed * 20);
-			gl.uniform2f(uPtr, eased, 0);
-			gl.drawArrays(gl.TRIANGLES, 0, 3);
-		};
-		const resize = () => {
-			const width = canvas.clientWidth;
-			const height = canvas.clientHeight;
-			if (!(width && height)) return;
-			const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (width * height)));
-			canvas.width = Math.round(width * scale);
-			canvas.height = Math.round(height * scale);
-			gl.viewport(0, 0, canvas.width, canvas.height);
-			gl.uniform2f(uRes, canvas.width, canvas.height);
-			draw(performance.now());
-		};
-		const loop = (now: number) => {
-			frame = requestAnimationFrame(loop);
-			if (now - last < FRAME_MS) return;
-			last = now;
-			draw(now);
-		};
-		const onMove = (event: PointerEvent) => {
-			const box = canvas.getBoundingClientRect();
-			pointer = ((event.clientX - box.left) / box.width) * 2 - 1;
-		};
-
-		const sizes = new ResizeObserver(resize);
-		sizes.observe(canvas);
-		const io = new IntersectionObserver(([entry]) => {
-			visible = entry.isIntersecting;
-			cancelAnimationFrame(frame);
-			if (visible && !still) frame = requestAnimationFrame(loop);
-		});
-		io.observe(canvas);
-		const host = canvas.parentElement;
-		host?.addEventListener("pointermove", onMove);
-
+		if (!canvas) return;
+		let dead = false;
+		let stop: (() => void) | undefined;
+		// Compiling the shader blocks the main thread, so each sky waits until it is about to be seen,
+		// and until the first-fold entrance has finished, so the page load is never what it interrupts.
+		const near = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				near.disconnect();
+				const intro = document.getAnimations().filter((item) => item instanceof CSSAnimation && item.animationName === "rise-in");
+				void Promise.allSettled(intro.map((item) => item.finished)).then(() => {
+					if (!dead) stop = paint(canvas, mood, seed);
+				});
+			},
+			{ rootMargin: "25% 0px" }
+		);
+		near.observe(canvas);
 		return () => {
-			cancelAnimationFrame(frame);
-			sizes.disconnect();
-			io.disconnect();
-			host?.removeEventListener("pointermove", onMove);
-			gl.deleteProgram(program);
+			dead = true;
+			near.disconnect();
+			stop?.();
 		};
 	}, [mood, seed]);
 
