@@ -56,6 +56,9 @@
 	color-scheme: dark;
 }
 :root:has(.lp) body {
+	/* The open menu hides the scrollbar. Its width (--scroll-gap, set only then) stays empty, here, in the header
+	   and in the menu, so the page does not widen under the menu and the two bars stay lined up. */
+	padding-right: var(--scroll-gap, 0px);
 	color: var(--ink);
 	background: var(--paper);
 }
@@ -540,7 +543,7 @@
 .lp-header {
 	position: fixed;
 	top: 0;
-	right: 0;
+	right: var(--scroll-gap, 0px);
 	left: 0;
 	z-index: 50;
 	height: var(--header-h);
@@ -692,6 +695,8 @@
 	flex-direction: column;
 	color: var(--ink);
 	background: var(--menu-bg);
+	/* A border, not padding: it also moves the edge the rails are placed from, and it still gets painted. */
+	border-right: var(--scroll-gap, 0px) solid var(--menu-bg);
 	clip-path: inset(0 0 100%);
 	transition:
 		clip-path 0.6s var(--menu-ease) 80ms,
