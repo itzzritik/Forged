@@ -43,7 +43,7 @@ export function Gate({ email, leaving, onLeft, onReveal }: GateProps) {
 		engine.start();
 		// The gate comes in on CSS alone, so the server's markup is already moving before this runs.
 		// By now the pass may be well under way, or over, and sparks off a settled mark would be late.
-		const pass = mark.current?.querySelector("i")?.getAnimations()[0];
+		const pass = mark.current?.querySelector(".logo-glow i")?.getAnimations()[0];
 		const wait = pass ? SPARKS_MS - Number(pass.currentTime) : -1;
 		const timer = wait < 0 ? undefined : setTimeout(() => mark.current && sparks(mark.current, 14, { fall: true }), wait);
 		return () => {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { Wordmark } from "./kit";
+import { Logo } from "../logo";
 import { reducedMotion } from "./motion";
 import "./auth.css";
 
@@ -228,7 +228,7 @@ export function AuthSplit({ children, label, sub, title }: { children: ReactNode
 				<div aria-hidden="true" className="auth-pane-spot" />
 				<header className="auth-head">
 					<Link className="auth-logo" href="/">
-						<Wordmark className="auth-wordmark" label="Forged" />
+						<Logo />
 					</Link>
 				</header>
 				<div className="auth-pane-center">

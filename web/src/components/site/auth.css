@@ -203,10 +203,6 @@
 	display: inline-flex;
 	color: var(--a-fg);
 }
-.auth-wordmark {
-	width: auto;
-	height: 19px;
-}
 .auth-pane-center {
 	display: flex;
 	flex: 1;
