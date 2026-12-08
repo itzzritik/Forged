@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { REPO } from "@/components/site/data";
+import { DocsLabel } from "@/components/site/header";
 import { Arrow, ArrowLink, RailH, Strip, Title } from "@/components/site/kit";
 import { Lines } from "@/components/site/motion";
 import { Site } from "@/components/site/shell";
@@ -90,7 +91,7 @@ export default function SecurityPage() {
 					</p>
 					<div className="hero-cta" data-anim style={{ "--d": "440ms" } as CSSProperties}>
 						<Link className="btn" href="/docs">
-							Get started
+							<DocsLabel />
 							<Arrow />
 						</Link>
 						<a className="btn" data-kind="outline" href={REPO}>

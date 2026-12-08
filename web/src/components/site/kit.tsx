@@ -1,17 +1,5 @@
 import { type CSSProperties, Fragment, type ReactNode } from "react";
-
-// The TUI wordmark (cli/internal/tui/ui/wordmark.go), kept as its half-block rows so the site and the terminal draw the same letters.
-const WORDMARK = ["█▀▀ █▀█ █▀█ █▀▀▀ █▀▀ █▀▄", "█▀  █ █ █▀▄ █ ▀█ █▀▀ █ █", "▀   ▀▀▀ ▀ ▀ ▀▀▀▀ ▀▀▀ ▀▀ "];
-const MARK_COLS = WORDMARK[0].length;
-
-const MARK_CELLS = WORDMARK.flatMap((row, r) =>
-	[...row].flatMap((ch, x) => {
-		const cells: { x: number; y: number }[] = [];
-		if (ch === "█" || ch === "▀") cells.push({ x, y: r * 2 });
-		if (ch === "█" || ch === "▄") cells.push({ x, y: r * 2 + 1 });
-		return cells;
-	})
-);
+import { MARK_CELLS, MARK_COLS } from "../logo";
 
 export function Wordmark({ className, gap = 0, label }: { className?: string; gap?: number; label?: string }) {
 	return (

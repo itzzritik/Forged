@@ -196,7 +196,7 @@ export function VaultDemo() {
 									{modal === "password" && <span className="cur" />}
 								</div>
 								<div className="t-gap" />
-								<div className="gate-foot">
+								<div className="lp-gate-foot">
 									{modal === "decrypting" ? (
 										<span>
 											<span className="t-spin" /> Decrypting key

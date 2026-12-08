@@ -59,10 +59,10 @@ export function Gate() {
 	}, []);
 
 	return (
-		<div aria-hidden="true" className="gate" ref={host}>
+		<div aria-hidden="true" className="lp-gate" ref={host}>
 			<canvas className="lp-fire" ref={flames} />
 			<canvas className="lp-sparks" ref={embers} />
-			<Wordmark className="gate-mark" />
+			<Wordmark className="lp-gate-mark" />
 			<div className="win">
 				<Panel focus pad title="Unlock Forged">
 					<div className="t-line m">Master password</div>
@@ -71,7 +71,7 @@ export function Gate() {
 						{!busy && <span className="cur" />}
 					</div>
 					<div className="t-gap" />
-					<div className="gate-foot">
+					<div className="lp-gate-foot">
 						{busy ? (
 							<span>
 								<span className="t-spin" /> Unlocking Forged

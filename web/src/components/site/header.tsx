@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { Logo } from "../logo";
 import { INSTALL, REPO } from "./data";
 import { Arrow, RailH, RailsV, Wordmark } from "./kit";
 import { ThemeSwitch } from "./theme";
@@ -100,7 +101,7 @@ export function Header() {
 				{account.label}
 			</Link>
 			<Link className="btn" data-size="sm" href="/docs" onClick={close}>
-				Get started
+				<DocsLabel />
 			</Link>
 		</>
 	);
@@ -116,7 +117,7 @@ export function Header() {
 				<RailH edge="bottom" />
 				<div className="lp-frame">
 					<Link className="lp-logo" href="/">
-						<Wordmark label="Forged" />
+						<Logo cools />
 					</Link>
 					<nav aria-label="Main" className="lp-nav">
 						{SECTIONS.map(([label, id]) => (
@@ -170,7 +171,7 @@ export function Header() {
 					<div className="menu-bar">
 						<div className="lp-frame">
 							<Link className="lp-logo" href="/" onClick={close}>
-								<Wordmark label="Forged" />
+								<Logo cools />
 							</Link>
 							<div className="lp-actions">
 								{tools}
@@ -290,7 +291,7 @@ export function Header() {
 												{account.label}
 											</Link>
 											<Link href="/docs" onClick={close}>
-												Get started
+												<DocsLabel />
 											</Link>
 										</div>
 									</div>
@@ -315,6 +316,18 @@ function GitHubMark() {
 		<svg aria-hidden="true" fill="currentColor" height="15" viewBox="0 0 24 24" width="15">
 			<path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
 		</svg>
+	);
+}
+
+// Label for a button that opens the docs. A signed-in visitor has already started, so it names the page instead,
+// and the stylesheet swaps in the short word on small screens.
+export function DocsLabel() {
+	if (!useLoggedIn()) return "Get started";
+	return (
+		<>
+			<span className="docs-long">Documentation</span>
+			<span className="docs-short">Docs</span>
+		</>
 	);
 }
 

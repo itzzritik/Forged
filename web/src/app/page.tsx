@@ -5,6 +5,7 @@ import { AgentDemo } from "@/components/site/agent-demo";
 import { Compare } from "@/components/site/compare";
 import { Install } from "@/components/site/copy";
 import { REPO } from "@/components/site/data";
+import { DocsLabel } from "@/components/site/header";
 import { HeroDemo } from "@/components/site/hero-demo";
 import { Arrow, ArrowLink, Facts, RailH, Strip, Title } from "@/components/site/kit";
 import { Lines, Tick } from "@/components/site/motion";
@@ -42,7 +43,7 @@ function Hero() {
 				</p>
 				<div className="hero-cta" data-anim style={{ "--d": "700ms" } as CSSProperties}>
 					<Link className="btn" href="/docs">
-						Get started
+						<DocsLabel />
 						<Arrow />
 					</Link>
 					<Install />
@@ -229,14 +230,14 @@ function Sync() {
 						</p>
 						<ArrowLink href="/docs#sync">How sync works</ArrowLink>
 					</div>
-					<div className="stat" data-io data-rise>
+					<div className="lp-stat" data-io data-rise>
 						<div aria-label="0" className="stripe" data-io role="img">
 							0
 						</div>
 						<span className="lp-label">Private keys the server can read</span>
 					</div>
 				</div>
-				<div className="block">
+				<div className="lp-block">
 					<p className="lp-label lp-kicker">The comparison</p>
 					<h3 className="lp-h3">A key manager. Not a password manager with a key feature.</h3>
 					<p className="lp-prose">

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Anchors } from "./anchors";
 import { fonts } from "./fonts";
 import { Footer } from "./footer";
 import { Glitch } from "./glitch";
@@ -12,6 +13,7 @@ export function Site({ bare, children }: { bare?: boolean; children: ReactNode }
 	return (
 		<div className={`lp ${fonts}`}>
 			<MotionRoot />
+			<Anchors />
 			<Glitch />
 			{bare ? (
 				children

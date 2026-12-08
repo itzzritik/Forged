@@ -1,0 +1,91 @@
+/* The navbar wordmark. It carries its own fire palette, so it is the same mark on the site and on the dashboard.
+   The letters are a mask over a strip of colour, and heat crosses the mark by sliding that strip. A transform keeps
+   running while the page's scripts load; animating the letters' colour froze there and skipped most of the pass. */
+.logo {
+	/* White-hot does not show on paper, so the light theme runs from yellow instead and glows less. */
+	--logo-hot: #ffc23d;
+	--logo-gold: #f08c00;
+	--logo-fire: #d9480f;
+	--logo-glow: 217 72 15;
+	--logo-bloom: 0.5;
+	position: relative;
+	display: block;
+	height: 19px;
+}
+:root.dark .logo {
+	--logo-hot: #fff8e8;
+	--logo-gold: #ffc23d;
+	--logo-fire: #ff7a1a;
+	--logo-glow: 255 122 26;
+	--logo-bloom: 1;
+}
+.logo-shape {
+	position: relative;
+	display: block;
+	height: 100%;
+	overflow: hidden;
+	mask: var(--logo-mask) center / 100% 100% no-repeat;
+}
+/* Three marks wide: the settled colour, then a mark's width of metal cooling behind the white-hot front, then
+   nothing. It starts with the empty third behind the letters and slides until the settled third is. */
+.logo i {
+	display: block;
+	width: 300%;
+	height: 100%;
+	background: linear-gradient(
+		90deg,
+		var(--logo-fire) calc(100% / 3),
+		var(--logo-gold) 48%,
+		var(--logo-hot) 59% 65.3%,
+		transparent calc(200% / 3)
+	);
+	/* Fast in, then slowing, but still moving as the last gold leaves: a curve that ends at rest would crawl off the D. */
+	animation: logo-pass 1000ms cubic-bezier(0.25, 0.5, 0.5, 0.9) 120ms
+		backwards;
+}
+/* The same pass, blurred and carrying only its hot part, so the glow travels with the front and leaves with it.
+   The shadow adds a wider, fainter bloom around that. */
+.logo-glow {
+	position: absolute;
+	inset: 0;
+	opacity: var(--logo-bloom);
+	filter: blur(4px) drop-shadow(0 0 7px rgb(var(--logo-glow) / 0.55));
+}
+.logo-glow i {
+	background: linear-gradient(
+		90deg,
+		transparent 36%,
+		rgb(var(--logo-glow) / 0.55) 46%,
+		var(--logo-gold) 56%,
+		var(--logo-hot) 65.3%,
+		transparent calc(200% / 3)
+	);
+}
+/* On the site the mark does not stay lit: a strip in the surrounding text colour follows the heat across and covers
+   it. It sets off as the heat front reaches the last letter, so it chases the fire across instead of waiting for the
+   mark to settle. */
+.logo .logo-ink {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 250%;
+	background: linear-gradient(90deg, currentColor 40%, transparent 60%);
+	animation: logo-cool 700ms cubic-bezier(0.3, 0.4, 0.5, 0.875) 340ms
+		backwards;
+}
+@keyframes logo-pass {
+	from {
+		transform: translateX(calc(-200% / 3));
+	}
+}
+@keyframes logo-cool {
+	from {
+		transform: translateX(-60%);
+	}
+}
+/* Print ignores the mask, which would leave the bare strip and its glow on the page. */
+@media print {
+	.logo {
+		visibility: hidden;
+	}
+}
