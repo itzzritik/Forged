@@ -1,7 +1,10 @@
-/* The navbar wordmark. It carries its own fire palette, so it is the same mark on the site and on the dashboard.
+/* The wordmark. It carries its own fire palette, so it is the same mark on the site and on the dashboard.
    The letters are a mask over a strip of colour, and heat crosses the mark by sliding that strip. A transform keeps
-   running while the page's scripts load; animating the letters' colour froze there and skipped most of the pass. */
+   running while the page's scripts load; animating the letters' colour froze there and skipped most of the pass.
+   A parent resizes it with --logo-size and holds the pass back with --logo-delay. Neither is declared here: this
+   sheet is unlayered, so a value set on .logo would beat the dashboard's layered rules. */
 .logo {
+	--logo-h: var(--logo-size, 19px);
 	/* White-hot does not show on paper, so the light theme runs from yellow instead and glows less. */
 	--logo-hot: #ffc23d;
 	--logo-gold: #f08c00;
@@ -10,7 +13,7 @@
 	--logo-bloom: 0.5;
 	position: relative;
 	display: block;
-	height: 19px;
+	height: var(--logo-h);
 }
 :root.dark .logo {
 	--logo-hot: #fff8e8;
@@ -40,8 +43,8 @@
 		transparent calc(200% / 3)
 	);
 	/* Fast in, then slowing, but still moving as the last gold leaves: a curve that ends at rest would crawl off the D. */
-	animation: logo-pass 1000ms cubic-bezier(0.25, 0.5, 0.5, 0.9) 120ms
-		backwards;
+	animation: logo-pass 1000ms cubic-bezier(0.25, 0.5, 0.5, 0.9)
+		calc(120ms + var(--logo-delay, 0ms)) backwards;
 }
 /* The same pass, blurred and carrying only its hot part, so the glow travels with the front and leaves with it.
    The shadow adds a wider, fainter bloom around that. */
@@ -49,7 +52,8 @@
 	position: absolute;
 	inset: 0;
 	opacity: var(--logo-bloom);
-	filter: blur(4px) drop-shadow(0 0 7px rgb(var(--logo-glow) / 0.55));
+	filter: blur(calc(var(--logo-h) * 0.21))
+		drop-shadow(0 0 calc(var(--logo-h) * 0.37) rgb(var(--logo-glow) / 0.55));
 }
 .logo-glow i {
 	background: linear-gradient(
@@ -61,17 +65,17 @@
 		transparent calc(200% / 3)
 	);
 }
-/* On the site the mark does not stay lit: a strip in the surrounding text colour follows the heat across and covers
-   it. It sets off as the heat front reaches the last letter, so it chases the fire across instead of waiting for the
-   mark to settle. */
+/* The mark does not stay lit: a strip in the surrounding text colour follows the heat across and covers it. It sets
+   off as the heat front reaches the last letter, so it chases the fire across instead of waiting for the mark to
+   settle. */
 .logo .logo-ink {
 	position: absolute;
 	top: 0;
 	left: 0;
 	width: 250%;
 	background: linear-gradient(90deg, currentColor 40%, transparent 60%);
-	animation: logo-cool 700ms cubic-bezier(0.3, 0.4, 0.5, 0.875) 340ms
-		backwards;
+	animation: logo-cool 700ms cubic-bezier(0.3, 0.4, 0.5, 0.875)
+		calc(340ms + var(--logo-delay, 0ms)) backwards;
 }
 @keyframes logo-pass {
 	from {

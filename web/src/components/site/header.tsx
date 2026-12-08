@@ -117,7 +117,7 @@ export function Header() {
 				<RailH edge="bottom" />
 				<div className="lp-frame">
 					<Link className="lp-logo" href="/">
-						<Logo cools />
+						<Logo />
 					</Link>
 					<nav aria-label="Main" className="lp-nav">
 						{SECTIONS.map(([label, id]) => (
@@ -171,7 +171,7 @@ export function Header() {
 					<div className="menu-bar">
 						<div className="lp-frame">
 							<Link className="lp-logo" href="/" onClick={close}>
-								<Logo cools />
+								<Logo />
 							</Link>
 							<div className="lp-actions">
 								{tools}

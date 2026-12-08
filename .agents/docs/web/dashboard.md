@@ -29,7 +29,7 @@ The dashboard keeps vault crypto in a shared worker. The UI thread never owns ra
 - Key-bar hints are labels only: clicking one runs the shortcut the page registered for that combo, so every hint needs one.
 - Dashboard tokens and fonts are scoped with `:root:has([data-shell])`, so marketing pages never see them.
 - Class and keyframe names are one namespace across both surfaces. The marketing sheet is unlayered and stays loaded after a client-side move to the dashboard, so a name it shares with `shell.css` or a Tailwind utility restyles the dashboard until a reload. Marketing takes the `lp-` prefix for any such name.
-- The top bar wordmark is `components/logo.tsx`, the same component and palette the marketing header uses.
+- The top bar and gate wordmark is `components/logo.tsx`, the component the marketing header uses. Its sheet is unlayered and beats `shell.css`, so the dashboard resizes and delays it only through `--logo-size` and `--logo-delay` set on a parent.
 - Session expiry during dashboard API calls shows up through the web auth layer, not a separate vault-auth path.
 
 ## Decisions
