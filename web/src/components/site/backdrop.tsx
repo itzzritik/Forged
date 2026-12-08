@@ -44,14 +44,16 @@ void main(){
 	float warp=fbm(cp*1.3+vec2(0.,uTime*.004));
 	float c=fbm(cp*vec2(1.,2.)+warp*1.35);
 	float cover=smoothstep(.46,.76,c)*smoothstep(hz+.01,hz+.2,uv.y);
-	float lit=smoothstep(1.,.25,uv.y);
+	float lit=mix(.42,1.,smoothstep(1.,.25,uv.y));
 	vec3 warm=mix(uSun,vec3(1.,.63,.56),.4);
 	vec3 shade=uTop*.5+vec3(.07,.05,.09);
 	vec3 cloud=mix(shade,warm,lit*(.5+.5*smoothstep(.56,.88,c)));
 	sky=mix(sky,cloud,cover*.88);
 
-	float cirrus=fbm(vec2(p.x*2.1-uTime*.007,uv.y*9.)+41.);
-	sky+=uSun*.09*smoothstep(.56,.82,cirrus)*smoothstep(hz+.22,1.,uv.y);
+	vec2 hp=vec2(p.x*1.5-uv.y*.55-uTime*.006+uSeed*3.,uv.y*6.5);
+	float cirrus=fbm(hp+1.6*fbm(hp*.6+19.));
+	float high=smoothstep(.5,.82,cirrus)*smoothstep(hz+.2,.8,uv.y);
+	sky=mix(sky,mix(uSun,vec3(1.,.8,.66),.5),high*.7);
 
 	vec3 col=sky;
 	vec3 haze=mix(uLow,uMid,.45);
