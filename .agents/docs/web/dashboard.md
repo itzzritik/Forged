@@ -20,7 +20,11 @@ The dashboard keeps vault crypto in a shared worker. The UI thread never owns ra
 ## Must know
 
 - The worker owns password-derived material and unwrap logic; the main thread only gets a non-extractable `CryptoKey`.
-- IndexedDB can cache that key handle for a limited window; `localStorage` only keeps a UI hint.
+- IndexedDB can cache that key handle for a limited window. The `forged_vault` cookie (path `/dashboard`, script-readable) is only a hint of that: a last-use time, `0` for a vault with no key here, absent when unknown.
+- The layout reads the hint to pick the first paint: the frame, the unlock card, or a bare gate. A wrong hint costs one extra transition, never access: only IndexedDB and the server decide what unlocks.
+- The unlock card can be up before `/api/vault/status` answers, so `unlock` waits on the same promise `init` settles. Do not read `kdfParams` or `protectedKey` as "ready" from the card being visible.
+- With a fresh hint the layout inlines a script that starts the pull before the app's scripts load. That response is good for the first pull only.
+- The gate enters by CSS (`.gate`, `.gate-stack > *`), because its markup comes from the server and must not replay on hydration. Script only drives its exit.
 - Push/pull uses the CLI sync model with client-side merge. `useVault` is the single source of vault state, and `pushVault` changes state only after the server accepts.
 - Every mutation goes through `useSync().commit`. A failure pins a Retry (dialogs with their own retry pass `pin: false`) and lock drops it, because the server may have moved on.
 - `rekey` must update the hook's `kdfParams` and `protectedKey`: every push sends them, so stale values put the old password back on the server.

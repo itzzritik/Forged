@@ -2,14 +2,17 @@
 
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useVault, VaultContext } from "@/hooks/use-vault";
+import type { VaultBoot } from "@/lib/vault-store";
 import { Frame, FrameSkeleton } from "./frame/frame";
 import { Gate } from "./gate/gate";
 import { PasswordPromptProvider } from "./kit/password-prompt";
 import { SyncProvider } from "./sync";
 
-export function Shell({ children, email }: { children: ReactNode; email: string }) {
-	const vault = useVault();
-	const gated = vault.status === "locked" || vault.status === "no-vault" || vault.status === "error";
+export function Shell({ boot, children, email }: { boot: VaultBoot; children: ReactNode; email: string }) {
+	const vault = useVault(boot);
+	// A browser that cannot say whether it holds a key waits at a bare gate, not in a frame it may have to leave.
+	const waiting = vault.status === "loading" && boot === "gate";
+	const gated = waiting || vault.status === "locked" || vault.status === "no-vault" || vault.status === "error";
 	const [gateUp, setGateUp] = useState(false);
 	const [revealed, setRevealed] = useState(false);
 	const onReveal = useCallback(() => setRevealed(true), []);

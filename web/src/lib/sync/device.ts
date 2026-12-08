@@ -1,4 +1,4 @@
-const DEVICE_ID_KEY = "forged-browser-device-id";
+export const DEVICE_ID_KEY = "forged-browser-device-id";
 
 export function getBrowserDeviceId(): string {
 	if (typeof window === "undefined") {
