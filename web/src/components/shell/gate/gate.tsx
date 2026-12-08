@@ -3,17 +3,22 @@
 import { CircleAlertIcon, KeyRoundIcon, LockIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { type FormEvent, type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { Logo } from "@/components/logo";
 import { useVaultContext } from "@/hooks/use-vault";
 import { cn } from "@/lib/utils";
 import { Action } from "../kit/action";
 import { FieldLabel, PasswordField } from "../kit/field";
 import { Panel } from "../kit/panel";
-import { EASE, reducedMotion, replay, shake } from "../motion";
+import { EASE, reducedMotion, replay, shake, sparks } from "../motion";
 import { logout } from "../session";
 import { Fire, HEAT } from "./fire";
-import { Wordmark } from "./wordmark";
 
 type Phase = "idle" | "busy" | "ok";
+
+// The card fades in from STACK_IN_MS, and the mark's heat pass waits for it (--logo-delay in shell.css).
+// Sparks drop once the front is part way across the mark.
+const STACK_IN_MS = 360;
+const SPARKS_MS = 760;
 
 interface GateProps {
 	email: string;
@@ -29,6 +34,7 @@ export function Gate({ email, leaving, onLeft, onReveal }: GateProps) {
 	const flames = useRef<HTMLCanvasElement>(null);
 	const embers = useRef<HTMLCanvasElement>(null);
 	const stack = useRef<HTMLDivElement>(null);
+	const mark = useRef<HTMLSpanElement>(null);
 	const fire = useRef<Fire | null>(null);
 	const [phase, setPhase] = useState<Phase>("idle");
 
@@ -44,10 +50,14 @@ export function Gate({ email, leaving, onLeft, onReveal }: GateProps) {
 					{ opacity: 0, transform: "translateY(12px)" },
 					{ opacity: 1, transform: "none" },
 				],
-				{ delay: 360, duration: 420, easing: EASE, fill: "backwards" }
+				{ delay: STACK_IN_MS, duration: 420, easing: EASE, fill: "backwards" }
 			);
 		}
+		const timer = setTimeout(() => {
+			if (mark.current) sparks(mark.current, 14, { fall: true });
+		}, SPARKS_MS);
 		return () => {
+			clearTimeout(timer);
 			engine.destroy();
 			fire.current = null;
 		};
@@ -94,7 +104,7 @@ export function Gate({ email, leaving, onLeft, onReveal }: GateProps) {
 	const onWrong = useCallback(() => {
 		setPhase("idle");
 		fire.current?.choke();
-		replay(stage.current?.querySelector(".wordmark"), "dim");
+		replay(mark.current, "dim");
 	}, []);
 
 	let card = <Unlock email={email} fire={fire} onBusy={onBusy} onWrong={onWrong} phase={phase} />;
@@ -107,7 +117,9 @@ export function Gate({ email, leaving, onLeft, onReveal }: GateProps) {
 			<canvas aria-hidden className="gate-fire" ref={flames} />
 			<canvas aria-hidden className="gate-sparks" ref={embers} />
 			<div className="gate-stack" ref={stack}>
-				<Wordmark />
+				<span className="gate-mark" ref={mark}>
+					<Logo />
+				</span>
 				{card}
 				<p className="gate-hint">Locks again after 4 hours of inactivity</p>
 			</div>

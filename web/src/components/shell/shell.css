@@ -243,27 +243,19 @@
 		color: inherit;
 		background: rgb(0 0 0 / 0.18);
 	}
-	.wordmark {
-		display: inline-flex;
-		font-family: var(--font-sans);
-		font-size: 68px;
-		font-weight: 800;
-		line-height: 1.1;
+	/* The wordmark above the card. Its glow follows the fire, so it swells while typing and flares on unlock. */
+	.gate-mark {
+		--logo-size: 54px;
+		/* The stack is still fading in when the gate mounts; the pass waits until it can be seen. */
+		--logo-delay: 420ms;
 		color: var(--foreground);
-		letter-spacing: -0.045em;
+		filter: drop-shadow(
+			0 0 calc(6px + var(--heat, 0) * 30px)
+				rgb(var(--glow) / calc(0.12 + var(--heat, 0) * 0.6))
+		);
 	}
-	.wordmark > span {
-		display: inline-block;
-		text-shadow: 0 0 calc(6px + var(--heat, 0) * 30px)
-			rgb(var(--glow) / calc(0.12 + var(--heat, 0) * 0.6));
-		animation: quench 850ms cubic-bezier(0.2, 0.7, 0.3, 1)
-			calc(var(--i) * 22ms) backwards;
-	}
-	.wordmark.dim {
+	.gate-mark.dim {
 		animation: dim 620ms ease-out;
-	}
-	[data-phase="ok"] .wordmark > span {
-		animation: flare 650ms ease-out calc(var(--i) * 45ms);
 	}
 	.gate {
 		position: fixed;
@@ -344,8 +336,8 @@
 			gap: 24px;
 			margin-top: -60px;
 		}
-		.wordmark {
-			font-size: 52px;
+		.gate-mark {
+			--logo-size: 42px;
 		}
 	}
 	.frame {
@@ -355,6 +347,7 @@
 		height: 100dvh;
 	}
 	.top-bar {
+		--logo-size: 12px;
 		position: relative;
 		display: flex;
 		gap: 28px;
@@ -1085,36 +1078,6 @@
 	}
 }
 
-@keyframes quench {
-	0% {
-		color: var(--white-hot);
-		opacity: 0;
-		text-shadow:
-			0 0 2px var(--white-hot),
-			0 0 14px rgb(255 194 61 / 0.95);
-	}
-	10% {
-		color: var(--white-hot);
-		opacity: 1;
-		text-shadow:
-			0 0 2px var(--white-hot),
-			0 0 14px rgb(255 194 61 / 0.95);
-	}
-	40% {
-		color: var(--gold);
-		text-shadow: 0 0 10px rgb(var(--glow) / 0.6);
-	}
-	70% {
-		color: var(--primary);
-		text-shadow: 0 0 6px rgb(var(--glow) / 0.3);
-	}
-}
-@keyframes flare {
-	40% {
-		color: var(--gold);
-		text-shadow: 0 0 30px var(--gold);
-	}
-}
 @keyframes dim {
 	30% {
 		opacity: 0.4;

@@ -18,10 +18,10 @@ export const MARK_CELLS = ROWS.flatMap((row, r) =>
 const SHAPE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_COLS} 6" shape-rendering="crispEdges"><path d="${MARK_CELLS.map((cell) => `M${cell.x} ${cell.y}h1v1h-1z`).join("")}"/></svg>`;
 const STYLE = { "--logo-mask": `url("data:image/svg+xml,${encodeURIComponent(SHAPE)}")`, aspectRatio: `${MARK_COLS} / 6` } as CSSProperties;
 
-// The navbar wordmark, the same on the site and the dashboard: the terminal's letters, lit by a pass of heat from the left.
+// The wordmark, the same on the site and the dashboard: the terminal's letters, lit by a pass of heat from the left,
+// then covered by a strip in the surrounding text colour, so the mark ends in that colour.
 // The letters are a mask, and the colour is a strip sliding behind them (see logo.css for why).
-// With `cools`, a strip in the surrounding text colour follows the heat across, so the mark ends in that colour.
-export function Logo({ cools }: { cools?: boolean }) {
+export function Logo() {
 	return (
 		<span aria-label="Forged" className="logo" role="img" style={STYLE}>
 			<span className="logo-glow">
@@ -31,7 +31,7 @@ export function Logo({ cools }: { cools?: boolean }) {
 			</span>
 			<span className="logo-shape">
 				<i />
-				{cools && <i className="logo-ink" />}
+				<i className="logo-ink" />
 			</span>
 		</span>
 	);
