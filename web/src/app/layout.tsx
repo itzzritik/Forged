@@ -29,11 +29,13 @@ export default function RootLayout({
 	return (
 		<html
 			className={cn("h-full scroll-smooth antialiased", geistMono.variable, geist.variable, sansFlex.variable, sansCode.variable, "font-sans")}
+			// Lets Next jump straight to the top on route changes; in-page anchor links still scroll smoothly.
+			data-scroll-behavior="smooth"
 			lang="en"
 			suppressHydrationWarning
 		>
 			<body className="flex min-h-full flex-col">
-				<ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+				<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
 					<TooltipProvider>{children}</TooltipProvider>
 				</ThemeProvider>
 			</body>
