@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { getBrowserDeviceId } from "@/lib/sync/device";
+import { takeEarlyPull } from "@/lib/sync/early-pull";
 import { mergeThreeWayRaw } from "@/lib/sync/merge";
 import {
 	cancelDerivation,
@@ -16,7 +17,7 @@ import {
 	type VaultData,
 	vaultDataFromRaw,
 } from "@/lib/vault-crypto";
-import { clearSyncKey, getSyncKey, storeSyncKey, touchActivity } from "@/lib/vault-store";
+import { clearSyncKey, getSyncKey, storeSyncKey, touchActivity, type VaultBoot, writeVaultHint } from "@/lib/vault-store";
 
 export type VaultStatus = "loading" | "no-vault" | "locked" | "unlocked" | "error";
 
@@ -24,6 +25,11 @@ interface StatusResponse {
 	has_vault: boolean;
 	kdf_params?: KDFParams;
 	protected_symmetric_key?: string;
+}
+
+interface Wrap {
+	kdfParams: KDFParams;
+	protectedKey: string;
 }
 
 interface PullResponse {
@@ -57,10 +63,8 @@ export const useVaultContext = () => {
 	return ctx;
 };
 
-async function fetchVaultResponse(deviceId: string): Promise<PullResponse> {
-	const res = await fetch("/api/vault/pull", {
-		headers: { "X-Device-ID": deviceId },
-	});
+async function fetchVaultResponse(deviceId: string, early?: Promise<Response>): Promise<PullResponse> {
+	const res = await (early ?? fetch("/api/vault/pull", { headers: { "X-Device-ID": deviceId } }));
 	if (res.status === 401) throw new Error("401");
 	if (!res.ok) throw new Error(`Failed to pull vault: ${res.status}`);
 	return res.json();
@@ -68,9 +72,10 @@ async function fetchVaultResponse(deviceId: string): Promise<PullResponse> {
 
 async function fetchVault(
 	cryptoKey: CryptoKey,
-	deviceId: string
+	deviceId: string,
+	early?: Promise<Response>
 ): Promise<{ data: VaultData; kdfParams: KDFParams | null; protectedKey: string | null; version: number }> {
-	const json = await fetchVaultResponse(deviceId);
+	const json = await fetchVaultResponse(deviceId, early);
 	const blob = Uint8Array.from(atob(json.blob), (c) => c.charCodeAt(0));
 	const data = await decryptBlob(cryptoKey, blob);
 	return {
@@ -81,9 +86,10 @@ async function fetchVault(
 	};
 }
 
-export const useVault = (): UseVaultReturn => {
+export const useVault = (boot: VaultBoot): UseVaultReturn => {
 	const router = useRouter();
-	const [status, setStatus] = useState<VaultStatus>("loading");
+	// The unlock card can be drawn from the hint alone, before the server has said how the vault is wrapped.
+	const [status, setStatus] = useState<VaultStatus>(boot === "locked" ? "locked" : "loading");
 	const [vaultData, setVaultData] = useState<VaultData | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [kdfParams, setKdfParams] = useState<KDFParams | null>(null);
@@ -92,6 +98,8 @@ export const useVault = (): UseVaultReturn => {
 	const symmetricKeyRef = useRef<CryptoKey | null>(null);
 	const deviceIdRef = useRef("");
 	const lastSyncedBaseRawRef = useRef<string | null>(null);
+	// Settles once init knows the wrapping, with null when there is nothing left to unlock.
+	const wrapRef = useRef<Promise<Wrap | null> | null>(null);
 
 	if (!deviceIdRef.current && typeof window !== "undefined") {
 		deviceIdRef.current = getBrowserDeviceId();
@@ -104,15 +112,17 @@ export const useVault = (): UseVaultReturn => {
 		if (initialized.current) return;
 		initialized.current = true;
 
-		const init = async () => {
+		const init = async (): Promise<Wrap | null> => {
+			const early = takeEarlyPull();
 			// check IndexedDB for a cached key first
 			const stored = await getSyncKey();
+			if (!stored) early?.catch(() => undefined);
 			if (stored) {
 				setStatus("loading");
 				await touchActivity();
 				try {
 					symmetricKeyRef.current = stored.cryptoKey;
-					const pulled = await fetchVault(stored.cryptoKey, deviceIdRef.current);
+					const pulled = await fetchVault(stored.cryptoKey, deviceIdRef.current, early);
 					await storeSyncKey(stored.cryptoKey);
 					setVaultData(pulled.data);
 					setVersion(pulled.version);
@@ -120,11 +130,11 @@ export const useVault = (): UseVaultReturn => {
 					if (pulled.protectedKey) setProtectedKey(pulled.protectedKey);
 					lastSyncedBaseRawRef.current = pulled.data.raw;
 					setStatus("unlocked");
-					return;
+					return null;
 				} catch (err) {
 					if (err instanceof Error && err.message === "401") {
 						router.push("/login");
-						return;
+						return null;
 					}
 					await clearSyncKey();
 					symmetricKeyRef.current = null;
@@ -136,17 +146,18 @@ export const useVault = (): UseVaultReturn => {
 				const res = await fetch("/api/vault/status");
 				if (res.status === 401) {
 					router.push("/login");
-					return;
+					return null;
 				}
 				if (!res.ok) {
 					setStatus("error");
 					setError(`Failed to check vault status: ${res.status}`);
-					return;
+					return null;
 				}
 				const body: StatusResponse = await res.json();
 				if (!body.has_vault) {
+					writeVaultHint(null);
 					setStatus("no-vault");
-					return;
+					return null;
 				}
 
 				let nextKdfParams = body.kdf_params ?? null;
@@ -165,35 +176,36 @@ export const useVault = (): UseVaultReturn => {
 				if (!(nextKdfParams && nextProtectedKey)) {
 					setStatus("error");
 					setError("Vault metadata missing on server. Open Forged on a linked machine and use Account > Sync now to repair it.");
-					return;
+					return null;
 				}
 				setKdfParams(nextKdfParams);
 				setProtectedKey(nextProtectedKey);
+				writeVaultHint(0);
 				setStatus("locked");
+				return { kdfParams: nextKdfParams, protectedKey: nextProtectedKey };
 			} catch {
 				setStatus("error");
 				setError("Failed to reach server");
+				return null;
 			}
 		};
 
-		init();
+		wrapRef.current = init();
 	}, [router]);
 
 	const unlock = useCallback(
 		async (password: string) => {
-			if (kdfParams == null || protectedKey == null) {
-				setError("Vault is still loading. Retry in a moment.");
-				return;
-			}
-
 			setError(null);
+			const wrap = kdfParams && protectedKey ? { kdfParams, protectedKey } : await wrapRef.current;
+			// Nothing to unlock: init has already moved the gate to an error, to no vault, or past it.
+			if (!wrap) return;
 
 			try {
-				await deriveStretchedKey(password, kdfParams);
+				await deriveStretchedKey(password, wrap.kdfParams);
 
 				let cryptoKey: CryptoKey;
 				try {
-					cryptoKey = await decryptProtectedKey(protectedKey);
+					cryptoKey = await decryptProtectedKey(wrap.protectedKey);
 				} catch {
 					setError("Wrong password");
 					setStatus("locked");

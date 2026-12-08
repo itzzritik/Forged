@@ -9,7 +9,7 @@ applies_to:
 depends_on:
   - server/api.md
   - architecture/security-model.md
-last_verified: 2026-10-11
+last_verified: 2026-12-08
 stable: partial
 ---
 
@@ -24,7 +24,7 @@ Web login and CLI-assisted login both finish through `/api/auth/callback` and on
   - access token + expiry
   - refresh token + expiry
   - user summary
-- `forged_logged_in` is only a UI hint.
+- `forged_logged_in` is only a UI hint. So is `forged_vault`, which the dashboard owns (see `web/dashboard.md`).
 - API proxy paths can refresh access on demand and rewrite the cookie with rotated session state.
 - Parallel proxy requests share one refresh per refresh token (30 s, per server process). The API revokes the whole session family when a refresh token is used twice.
 - Any 401 from `proxyToAPI` (no session, rejected refresh, upstream 401) also clears `forged_session` and `forged_logged_in`; otherwise `proxy.ts` sends `/login` straight back to `/dashboard` in a loop.

@@ -15,10 +15,8 @@ import { Fire, HEAT } from "./fire";
 
 type Phase = "idle" | "busy" | "ok";
 
-// The card fades in from STACK_IN_MS, and the mark's heat pass waits for it (--logo-delay in shell.css).
-// Sparks drop once the front is part way across the mark.
-const STACK_IN_MS = 360;
-const SPARKS_MS = 760;
+// How far into the mark's heat pass the sparks drop: its front is part way across by then.
+const SPARKS_MS = 540;
 
 interface GateProps {
 	email: string;
@@ -43,19 +41,11 @@ export function Gate({ email, leaving, onLeft, onReveal }: GateProps) {
 		const engine = new Fire(flames.current, embers.current, stage.current);
 		fire.current = engine;
 		engine.start();
-		if (!reducedMotion()) {
-			stage.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
-			stack.current?.animate(
-				[
-					{ opacity: 0, transform: "translateY(12px)" },
-					{ opacity: 1, transform: "none" },
-				],
-				{ delay: STACK_IN_MS, duration: 420, easing: EASE, fill: "backwards" }
-			);
-		}
-		const timer = setTimeout(() => {
-			if (mark.current) sparks(mark.current, 14, { fall: true });
-		}, SPARKS_MS);
+		// The gate comes in on CSS alone, so the server's markup is already moving before this runs.
+		// By now the pass may be well under way, or over, and sparks off a settled mark would be late.
+		const pass = mark.current?.querySelector("i")?.getAnimations()[0];
+		const wait = pass ? SPARKS_MS - Number(pass.currentTime) : -1;
+		const timer = wait < 0 ? undefined : setTimeout(() => mark.current && sparks(mark.current, 14, { fall: true }), wait);
 		return () => {
 			clearTimeout(timer);
 			engine.destroy();
@@ -107,6 +97,8 @@ export function Gate({ email, leaving, onLeft, onReveal }: GateProps) {
 		replay(mark.current, "dim");
 	}, []);
 
+	// Until the vault's state is known there is only the mark. A gate on its way out keeps its card.
+	const bare = status === "loading" && !leaving;
 	let card = <Unlock email={email} fire={fire} onBusy={onBusy} onWrong={onWrong} phase={phase} />;
 	if (status === "no-vault") card = <NoVault />;
 	if (status === "error") card = <Failure />;
@@ -120,8 +112,8 @@ export function Gate({ email, leaving, onLeft, onReveal }: GateProps) {
 				<span className="gate-mark" ref={mark}>
 					<Logo />
 				</span>
-				{card}
-				<p className="gate-hint">Locks again after 4 hours of inactivity</p>
+				{!bare && card}
+				{!bare && <p className="gate-hint">Locks again after 4 hours of inactivity</p>}
 			</div>
 		</div>
 	);
@@ -145,6 +137,8 @@ function Unlock({ email, fire, onBusy, onWrong, phase }: UnlockProps) {
 
 	useEffect(() => {
 		input.current?.focus();
+		// The field is in the server's markup, so a password can be typed, or filled in, before this component exists.
+		if (input.current?.value) setPassword(input.current.value);
 	}, []);
 
 	useEffect(() => {
@@ -180,6 +174,8 @@ function Unlock({ email, fire, onBusy, onWrong, phase }: UnlockProps) {
 						Master password
 					</FieldLabel>
 					<PasswordField
+						// Focused by the browser, before the scripts load.
+						autoFocus
 						id="unlock-password"
 						invalid={Boolean(message)}
 						onValueChange={(value) => {

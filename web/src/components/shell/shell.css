@@ -246,8 +246,8 @@
 	/* The wordmark above the card. Its glow follows the fire, so it swells while typing and flares on unlock. */
 	.gate-mark {
 		--logo-size: 54px;
-		/* The stack is still fading in when the gate mounts; the pass waits until it can be seen. */
-		--logo-delay: 420ms;
+		/* The stack is still rising in; the pass waits until the mark can be seen. */
+		--logo-delay: 200ms;
 		color: var(--foreground);
 		filter: drop-shadow(
 			0 0 calc(6px + var(--heat, 0) * 30px)
@@ -265,6 +265,12 @@
 		place-items: center;
 		overflow: hidden;
 		background: var(--background);
+		animation: fade 220ms ease-out;
+	}
+	/* CSS, not script: the server draws the gate, and it must come in once, from its first paint. A card that
+	   arrives later comes in the same way. */
+	.gate-stack > * {
+		animation: gate-rise 420ms var(--ease-shell) 80ms backwards;
 	}
 	.gate-fire {
 		position: absolute;
@@ -302,9 +308,11 @@
 		z-index: 1;
 		display: grid;
 		gap: 34px;
+		/* Hung from a fixed line, not centred: the mark must stay put when the card under it arrives or changes. */
+		align-self: start;
 		justify-items: center;
 		width: min(440px, calc(100vw - 32px));
-		margin-top: -130px;
+		margin-top: max(16px, calc(50dvh - 242px));
 	}
 	.gate-card {
 		width: 100%;
@@ -334,7 +342,7 @@
 		}
 		.gate-stack {
 			gap: 24px;
-			margin-top: -60px;
+			margin-top: max(16px, calc(50dvh - 201px));
 		}
 		.gate-mark {
 			--logo-size: 42px;
@@ -1013,6 +1021,12 @@
 	from {
 		opacity: 0;
 		transform: translateY(4px);
+	}
+}
+@keyframes gate-rise {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
 	}
 }
 @keyframes fade {
