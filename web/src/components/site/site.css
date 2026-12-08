@@ -1067,6 +1067,7 @@
 }
 .btngroup {
 	display: flex;
+	container: btngroup / inline-size;
 	overflow: hidden;
 	border: 1px solid var(--rule);
 }
@@ -1106,6 +1107,18 @@
 .lp .btngroup > :focus-visible {
 	outline: 1px solid var(--ember);
 	outline-offset: -1px;
+}
+/* The menu column narrows before the menu restacks: tighten the segments, then drop the icons, so no option is clipped. */
+@container btngroup (max-width: 19rem) {
+	.btngroup > * {
+		gap: 0.3rem;
+		padding-inline: 0.4rem;
+	}
+}
+@container btngroup (max-width: 15.5rem) {
+	.btngroup svg {
+		display: none;
+	}
 }
 @media (max-width: 1100px) {
 	.menu-grid {
