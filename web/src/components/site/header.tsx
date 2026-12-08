@@ -78,6 +78,8 @@ export function Header() {
 		if (!open) return;
 		const root = document.documentElement;
 		const opener = openButton.current;
+		// Hiding the scrollbar hands its width to the page. site.css keeps that much empty, so nothing moves.
+		root.style.setProperty("--scroll-gap", `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
 		root.style.overflow = "hidden";
 		closeButton.current?.focus();
 		const onKey = (event: KeyboardEvent) => {
@@ -86,6 +88,7 @@ export function Header() {
 		window.addEventListener("keydown", onKey);
 		return () => {
 			root.style.overflow = "";
+			root.style.removeProperty("--scroll-gap");
 			window.removeEventListener("keydown", onKey);
 			opener?.focus();
 		};
