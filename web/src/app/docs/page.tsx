@@ -1,315 +1,326 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ScrollReveal } from "@/components/client";
-import { DocsTOC, type DocsTOCGroup } from "@/components/docs-toc";
+import type { CSSProperties } from "react";
+import { Install } from "@/components/site/copy";
+import { REPO } from "@/components/site/data";
+import { Arrow, RailH } from "@/components/site/kit";
+import { Lines } from "@/components/site/motion";
+import { Callout, Term } from "@/components/site/prose";
+import { Site } from "@/components/site/shell";
+import { Slab } from "@/components/site/slab";
+import { Toc } from "@/components/site/toc";
+import "@/components/site/pages.css";
 
 export const metadata: Metadata = {
-	title: "Documentation - Forged",
-	description: "Installation, setup, and configuration guide for Forged SSH key manager.",
+	title: "Forged docs: install, set up and sync your SSH keys",
+	description: "Install Forged, bring your SSH keys into the vault, route the right key to each host, sign commits and sync across machines.",
 };
 
-function Code({ children }: { children: string }) {
-	return (
-		<code className="inline-flex -translate-y-px items-center border border-[#27272a] bg-black px-1.5 py-0.5 align-middle font-mono text-[#ea580c] text-[13px] leading-none shadow-[4px_4px_0px_rgba(39,39,42,1)]">
-			{children}
-		</code>
-	);
-}
-
-function CodeBlock({ title, children }: { title?: string; children: string }) {
-	return (
-		<div className="group relative my-8 flex flex-col overflow-hidden border border-[#27272a] bg-black">
-			{/* Background internal glow */}
-			<div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#ea580c]/5 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-
-			{title && (
-				<div className="flex h-12 items-center justify-between border-[#27272a] border-b bg-[#09090b] px-5">
-					<div className="flex items-center gap-3">
-						<span className="h-1.5 w-1.5 bg-[#ea580c]" />
-						<span className="font-mono text-[#a1a1aa] text-[10px] uppercase tracking-[0.2em]">
-							SYSTEM {/* // */}
-							{title}
-						</span>
-					</div>
-					<span className="select-none font-mono text-[#3f3f46] text-[10px] uppercase tracking-widest">READY</span>
-				</div>
-			)}
-			<div className="relative flex">
-				<div className="pointer-events-none hidden w-12 shrink-0 select-none flex-col items-end border-[#27272a] border-r bg-[#09090b] py-5 pr-4 font-mono text-[#3f3f46] text-[11px] sm:flex">
-					{children.split("\n").map((_, i) => (
-						<span className="leading-7" key={i}>
-							{i + 1}
-						</span>
-					))}
-				</div>
-				<pre className="flex-1 overflow-x-auto p-5 font-mono text-[13px] text-white leading-7 sm:pl-6">
-					<code>{children}</code>
-				</pre>
-			</div>
-		</div>
-	);
-}
-
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-	return (
-		<section className="mb-32 scroll-mt-32 border-[#27272a] border-t pt-12 first:border-0 first:pt-0" id={id}>
-			<div className="mb-8 flex items-center gap-2.5">
-				<span className="h-3 w-1.5 bg-[#ea580c]" />
-				<h2 className="m-0 font-bold text-3xl text-white tracking-tight">{title}</h2>
-			</div>
-			<div className="space-y-6 text-[#a1a1aa] text-lg leading-relaxed">{children}</div>
-		</section>
-	);
-}
-
-const tocGroups: DocsTOCGroup[] = [
-	{
-		title: "[ 01 ] // Getting Started",
-		items: [
-			{ href: "#installation", label: "Installation" },
-			{ href: "#setup", label: "Setup Workflow" },
-			{ href: "#usage", label: "Execution" },
-		],
-	},
-	{
-		title: "[ 02 ] // Core Concepts",
-		items: [
-			{ href: "#key-management", label: "Entity Management" },
-			{ href: "#host-matching", label: "Host Matching" },
-			{ href: "#git-signing", label: "Git Signing" },
-		],
-	},
-	{
-		title: "[ 03 ] // Advanced Setup",
-		items: [
-			{ href: "#sync", label: "Cloud Sync" },
-			{ href: "#configuration", label: "Configuration" },
-			{ href: "#commands", label: "Commands Ref" },
-		],
-	},
+const SECTIONS: [string, string][] = [
+	["installation", "Install"],
+	["setup", "First run"],
+	["usage", "Everyday use"],
+	["key-management", "Managing keys"],
+	["host-matching", "Key routing"],
+	["git-signing", "Commit signing"],
+	["sync", "Sync"],
+	["configuration", "Configuration"],
+	["commands", "Commands"],
 ];
 
 export default function DocsPage() {
 	return (
-		<div className="relative min-h-screen overflow-clip bg-black text-[#a1a1aa]">
-			{/* Brutalist Repeating Background */}
-			<div
-				className="pointer-events-none fixed inset-0 opacity-[0.03]"
-				style={{ background: "repeating-linear-gradient(135deg,transparent,transparent 4px,rgba(255,255,255,0.5) 4px,rgba(255,255,255,0.5) 5px)" }}
-			/>
-			<div className="pointer-events-none fixed inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-black to-transparent" />
-
-			<nav className="fixed top-0 right-0 left-0 z-50 border-[#27272a] border-b bg-black/80 backdrop-blur-xl">
-				<div className="flex h-14 w-full items-center justify-between px-6 lg:px-16">
-					<Link className="group flex items-center gap-3" href="/">
-						<div className="flex h-7 w-7 items-center justify-center border border-[#27272a] bg-black transition-colors group-hover:border-[#ea580c]">
-							<svg
-								aria-label="Forged logo"
-								className="text-white transition-colors group-hover:text-[#ea580c]"
-								fill="none"
-								height="14"
-								role="img"
-								stroke="currentColor"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-								strokeWidth="1.5"
-								viewBox="0 0 24 24"
-								width="14"
-							>
-								<path d="M15 3h6v6" />
-								<path d="M10 14L21 3" />
-								<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-							</svg>
-						</div>
-						<span className="font-bold font-mono text-[13px] text-white uppercase tracking-[0.2em] transition-colors group-hover:text-[#ea580c]">Forged</span>
-					</Link>
-					<div className="flex items-center gap-8">
-						<Link className="text-[#a1a1aa] text-[12px] uppercase tracking-wider transition-colors hover:text-white" href="/security">
-							Security
-						</Link>
-						<a className="text-[#a1a1aa] text-[12px] uppercase tracking-wider transition-colors hover:text-white" href="https://github.com/itzzritik/forged">
-							GitHub
+		<Site>
+			<section className="hero" data-page>
+				<div className="lp-frame">
+					<div className="strip">
+						<span className="strip-label">Documentation</span>
+					</div>
+					<Lines as="h1" className="lp-h1" delay={120} lines={["Set up once.", "SSH and Git just work."]} />
+					<p className="hero-sub" data-io data-rise style={{ "--d": "420ms" } as CSSProperties}>
+						Install Forged, bring your keys in and let the agent do the rest. This page takes you from the first run to signed commits and sync.
+					</p>
+					<div className="hero-cta" data-io data-rise style={{ "--d": "540ms" } as CSSProperties}>
+						<Install />
+						<a className="btn" data-kind="outline" href={REPO}>
+							View on GitHub
+							<Arrow />
 						</a>
 					</div>
 				</div>
-			</nav>
+			</section>
 
-			<div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-col gap-20 px-6 pt-32 pb-32 lg:flex-row lg:px-16">
-				<DocsTOC groups={tocGroups} />
-
-				<main className="min-w-0 max-w-4xl flex-[1.5] pt-2 pb-8">
-					<ScrollReveal className="mb-12">
-						<div className="mb-6 flex items-center gap-2.5">
-							<span className="font-mono text-[#a1a1aa] text-[10px] uppercase tracking-[0.2em]">Operations Reference</span>
-						</div>
-						<h1 className="mb-8 text-pretty font-bold text-[clamp(3.5rem,6vw,7rem)] text-white leading-[0.9] tracking-tighter">Documentation.</h1>
-						<p className="max-w-2xl text-[#a1a1aa] text-lg leading-relaxed lg:text-xl">
-							Strictly rigorous infrastructure guidelines spanning installation, network configuration, and operational commands for the Forged daemon.
-						</p>
-					</ScrollReveal>
-
-					<Section id="installation" title="Installation">
-						<p>Forged is distributed as a single ~13MB binary compiled purely in Go with zero external CGO dependencies.</p>
-						<CodeBlock title="macOS, Linux, Windows">npm i -g forgedssh</CodeBlock>
-						<CodeBlock title="Compile locally">{"git clone https://github.com/itzzritik/forged\ncd forged\njust build-cli\n./bin/forged setup"}</CodeBlock>
-					</Section>
-
-					<Section id="setup" title="Setup Workflow">
-						<p>
-							Execute the initialization wizard to construct the encrypted vault, ingest your raw plaintext SSH keys from <Code>~/.ssh</Code>, bind the
-							local daemon executable system services, and modify <Code>~/.ssh/config</Code>.
-						</p>
-						<CodeBlock title="Terminal">forged setup</CodeBlock>
-
-						{/* Warning Diagnostic Alert */}
-						<div className="group relative my-10 overflow-hidden border border-[#27272a] bg-black p-6 shadow-[4px_4px_0px_#ea580c]">
-							<div className="mb-4 flex items-center gap-3 border-[#27272a] border-b pb-4">
-								<svg aria-label="Warning" fill="none" height="18" role="img" stroke="#ea580c" strokeWidth="2" viewBox="0 0 24 24" width="18">
-									<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-									<line x1="12" x2="12" y1="9" y2="13" />
-									<line x1="12" x2="12.01" y1="17" y2="17" />
-								</svg>
-								<span className="font-bold font-mono text-[#ea580c] text-[11px] uppercase tracking-[0.2em]">System Diagnostic Warning</span>
-							</div>
-							<p className="m-0 text-sm text-white/90 leading-relaxed md:text-base">
-								A mandatory master password ensures cryptographic safety over the database locally using <span className="text-[#ea580c]">Argon2id</span>{" "}
-								derivation. Protect this passphrase strictly.
+			<div className="docs">
+				<RailH />
+				<div className="lp-frame docs-grid">
+					<Toc items={SECTIONS} />
+					<article className="doc">
+						<section id="installation">
+							<h2>Install</h2>
+							<p>Forged is one command-line app for macOS, Linux and Windows. It installs from npm.</p>
+							<Term lines={["$ npm i -g forgedssh"]} title="Install" />
+							<p>
+								Forged tells you when a new version is out. Update with <code>forged update</code>, or press <code>u</code> inside the app.
 							</p>
-						</div>
+						</section>
 
-						<p className="text-white/70">
-							The daemon auto-boots on desktop login automatically via launchctl/systemd binding patterns. No external supervision necessary.
-						</p>
-					</Section>
+						<section id="setup">
+							<h2>First run</h2>
+							<Term lines={["$ forged"]} title="Open Forged" />
+							<p>The first run sets up three things.</p>
+							<ol>
+								<li>
+									<b>Your vault.</b> Create one and choose a master password, or sign in to restore the vault you already have.
+								</li>
+								<li>
+									<b>SSH.</b> Forged adds one <code>Include</code> line at the top of <code>~/.ssh/config</code>, pointing at its own file in{" "}
+									<code>~/.config/forged/ssh/</code>. Your host blocks stay as they are, and the previous config is saved as{" "}
+									<code>~/.ssh/config.forged-backup</code>.
+								</li>
+								<li>
+									<b>The background service.</b> It runs the agent, so your keys are available whenever SSH or Git asks.
+								</li>
+							</ol>
+							<Callout label="Keep your master password safe">
+								<p>It never leaves your machine, so nobody can reset it for you. That includes us.</p>
+							</Callout>
+						</section>
 
-					<Section id="usage" title="Execution">
-						<p>
-							Once bootstrapped, your CLI effectively passes through the Forged agent protocol. Compatible across any standard clients observing{" "}
-							<Code>SSH_AUTH_SOCK</Code>.
-						</p>
-						<CodeBlock title="Workflow">
-							{'$ ssh myserver                     # Resolves automatically\n$ git commit -m "deploy v2"        # Automatically signed via SSH key'}
-						</CodeBlock>
-					</Section>
+						<section id="usage">
+							<h2>Everyday use</h2>
+							<p>
+								There is nothing new to learn. Forged speaks the standard SSH agent protocol, so <code>ssh</code>, <code>git</code>, <code>scp</code> and{" "}
+								<code>rsync</code> use it without any flags.
+							</p>
+							<Term
+								lines={["$ ssh deploy@api.acme.dev", "$ git push origin main", "# See which keys the agent holds", "$ ssh-add -l"]}
+								title="Work as usual"
+							/>
+							<h3>Unlocking</h3>
+							<p>
+								Unlocking opens a session. It ends after 4 hours, when your screen locks or when the machine sleeps. On macOS and Windows you can open it
+								again with Touch ID or Windows Hello, and Forged asks for the master password itself every 7, 15 or 30 days.
+							</p>
+							<p>
+								On a Linux server with no desktop, run <code>forged --headless</code> once. Forged then keeps an unlock key in a file, so the agent can
+								start without a prompt.
+							</p>
+						</section>
 
-					<Section id="key-management" title="Entity Management">
-						<p>Manage the lifecycle of keys directly inside the vault without ever touching the filesystem in plaintext.</p>
-						<CodeBlock title="Management">
-							{
-								'$ forged generate my-key -c "me@host"    # Auto-generates Ed25519\n$ forged add work --file ~/.ssh/id_ed25519  # Ingest existing payload\n$ forged list                               # Global index status\n$ forged list --json                        # CI Pipeline indexing\n$ forged export my-key                      # Output stdout PK\n$ forged rename my-key github               # Modify identifier\n$ forged remove old-key                     # Hard delete entity'
-							}
-						</CodeBlock>
-						<p className="mt-8 border-[#ea580c]/50 border-l pl-4">Migrate payloads from existing sources using ingestion protocols:</p>
-						<CodeBlock title="Migration Protocol">
-							{
-								"$ forged migrate --from ssh          # Import id_rsa/id_ed25519 from ~/.ssh/\n$ forged migrate --from 1password    # Import via 1Password CLI interface\n$ forged migrate --from agent        # List keys in current ssh-agent (public only)"
-							}
-						</CodeBlock>
-					</Section>
+						<section id="key-management">
+							<h2>Managing keys</h2>
+							<p>
+								Everything happens inside <code>forged</code>. The app has five tabs.
+							</p>
+							<div className="table-wrap">
+								<table>
+									<thead>
+										<tr>
+											<th scope="col">Tab</th>
+											<th scope="col">What it is for</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td>Overview</td>
+											<td>Agent, signing and sync status at a glance, with your recent keys.</td>
+										</tr>
+										<tr>
+											<td>Keys</td>
+											<td>Generate, import, view, rename, export and delete keys.</td>
+										</tr>
+										<tr>
+											<td>SSH &amp; Git</td>
+											<td>Turn SSH integration and commit signing on or off.</td>
+										</tr>
+										<tr>
+											<td>Account</td>
+											<td>Sign in, sync, lock, and change master password settings.</td>
+										</tr>
+										<tr>
+											<td>Health</td>
+											<td>Checks for this machine, with one-step repair.</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<h3>Bringing keys in</h3>
+							<ul>
+								<li>
+									<b>Generate</b> a new Ed25519 key.
+								</li>
+								<li>
+									<b>Import</b> from your <code>~/.ssh</code> directory, a key file, 1Password, Bitwarden or a Forged export. You can also paste a key.
+								</li>
+							</ul>
+							<p>RSA, ECDSA and Ed25519 keys can sign. Old DSA keys stay in the vault so you can recover them, but Forged never offers them to a server.</p>
+							<p>If you copy a private key, Forged clears it from your clipboard after 45 seconds.</p>
+						</section>
 
-					<Section id="host-matching" title="Regex & Host Matching">
-						<p>
-							Enforce strict mappings computationally. Banish &quot;Too many authentication attempts&quot; failures entirely by binding specific keys
-							exclusively to specific domains.
-						</p>
-						<CodeBlock title="Routing Configuration">
-							{
-								'$ forged host github "github.com" "*.github.com"\n$ forged host deploy "*.prod.company.com" "10.0.*"\n$ forged host api "~^api\\\\d+\\\\.example\\\\.com$"  # Regex via ~ prefix\n$ forged hosts                       # List all active host mappings\n$ forged unhost deploy "10.0.*"      # Remove a host mapping'
-							}
-						</CodeBlock>
-					</Section>
+						<section id="host-matching">
+							<h2>Key routing</h2>
+							<p>
+								An SSH server hangs up after a handful of wrong keys. With ten keys in your agent, the right one may never get its turn. Forged works out
+								which key each host and repo accepts, and offers that one first.
+							</p>
+							<ul>
+								<li>Each connection is offered at most three keys: the one that is known to work, then the likeliest fallbacks.</li>
+								<li>GitHub and GitLab repos are checked against the repo itself, so two accounts on the same host each get their own key.</li>
+								<li>What Forged learns is stored inside the encrypted vault and syncs with it. Only public keys are written to disk for routing.</li>
+							</ul>
+							<p>
+								A <code>Host</code> block of your own still wins if you place it above the Forged include.
+							</p>
+							<Callout label="Where routing runs">
+								<p>
+									Routing runs on macOS and Linux with OpenSSH 8.0 or newer. On Windows, and with older OpenSSH, Forged works as a standard agent.
+									Routed connections don't use SSH connection sharing (<code>ControlMaster</code>).
+								</p>
+							</Callout>
+						</section>
 
-					<Section id="git-signing" title="Signature Verification">
-						<p>
-							Enable rigorous provenance tracing by utilizing SSH signatures instead of traditional GPG protocols. The <Code>signing</Code> command
-							configures your global Git settings automatically.
-						</p>
-						<CodeBlock title="Terminal">
-							{
-								"$ forged signing                     # Interactive key selector\n$ forged signing my-key              # Assign specific key for signing\n$ forged signing --off               # Disable Git commit signing"
-							}
-						</CodeBlock>
-						<p className="mt-8 font-mono text-sm text-white/50 uppercase tracking-widest">[ Equivalent manual configuration ]</p>
-						<p className="mt-4">
-							Under the hood, this writes the following to your global <Code>~/.gitconfig</Code>:
-						</p>
-						<CodeBlock title="~/.gitconfig">
-							{
-								'[user]\n    signingkey = ssh-ed25519 AAAA...\n[gpg]\n    format = ssh\n[gpg "ssh"]\n    program = /path/to/forged-sign\n[commit]\n    gpgsign = true'
-							}
-						</CodeBlock>
-					</Section>
+						<section id="git-signing">
+							<h2>Commit signing</h2>
+							<p>Git can sign commits with an SSH key instead of GPG. Forged sets that up for you.</p>
+							<ol>
+								<li>
+									In the Keys tab, select a key and press <code>g</code>. You can also choose one in the SSH &amp; Git tab.
+								</li>
+								<li>Commit as you always do. Git asks the agent to sign, and the private key stays in the vault.</li>
+								<li>Add the same public key to GitHub or GitLab as a signing key to get the Verified badge.</li>
+							</ol>
+							<Term
+								lines={[
+									'$ git commit -m "Rotate deploy key"',
+									"[main a41c9e2] Rotate deploy key",
+									"$ git verify-commit HEAD",
+									'Good "git" signature for ada@acme.dev with ED25519 key SHA256:Qm3vR8tYk9LdUw2x',
+								]}
+								title="Signed and verified"
+							/>
+							<p>
+								Forged changes your global Git signing settings, including the allowed signers file that Git verifies against. It leaves repo-local config
+								alone.
+							</p>
+						</section>
 
-					<Section id="sync" title="Multi-node Sync">
-						<p>Operates over an isolated Blob infrastructure ensuring true zero-knowledge properties across device synchronization matrices.</p>
-						<CodeBlock title="Sync Pipeline">
-							{
-								"$ forged login                # Init OAuth tokenization payload\n$ forged sync                 # Propagate full vault state\n$ forged sync status          # Monitor sync pipeline operations\n$ forged logout               # Scrub auth caches thoroughly"
-							}
-						</CodeBlock>
-					</Section>
+						<section id="sync">
+							<h2>Sync</h2>
+							<p>
+								Sync keeps the same vault on every machine. Open the Account tab and sign in with GitHub or Google. Your browser shows a short code, like{" "}
+								<code>FORGE-7F3A</code>. Check that it matches the one in your terminal, then continue.
+							</p>
+							<h3>On a new machine</h3>
+							<ol>
+								<li>Install Forged and run it.</li>
+								<li>Choose to restore, and sign in.</li>
+								<li>Enter your master password. Your keys are there.</li>
+							</ol>
+							<h3>What leaves your machine</h3>
+							<p>
+								The encrypted vault, and a wrapped copy of its key that only your master password can open. The server can read neither. When two machines
+								change the vault at once, Forged merges the changes on your device, key by key.
+							</p>
+							<p>
+								<Link href="/security">Read the security model</Link> for the details.
+							</p>
+						</section>
 
-					<Section id="configuration" title="Core Configurations">
-						<ul className="mb-8 space-y-4 border border-[#27272a] bg-black p-6 font-mono text-sm shadow-[4px_4px_0px_rgba(39,39,42,1)]">
-							<li className="flex items-center gap-4">
-								<span className="h-2 w-2 shrink-0 rounded-full bg-[#ea580c]" />
-								<span className="min-w-[70px] text-[#a1a1aa]">All platforms:</span> <span className="text-white">~/.config/forged/config.toml</span>
-							</li>
-						</ul>
-						<CodeBlock title="config.toml">{'[agent]\ndisabled = false\n\n[security]\nmaster_password_interval = "7d"\nheadless_unlock = false'}</CodeBlock>
-					</Section>
+						<section id="configuration">
+							<h2>Configuration</h2>
+							<p>
+								Most settings live in the app. The same values are stored in <code>~/.config/forged/config.toml</code>.
+							</p>
+							<Term
+								file
+								lines={["[agent]", "disabled = false", "", "[security]", 'master_password_interval = "7d"  # 7d, 15d or 30d', "headless_unlock = false"]}
+								title="config.toml"
+							/>
+							<h3>Environment variables</h3>
+							<div className="table-wrap">
+								<table>
+									<thead>
+										<tr>
+											<th scope="col">Variable</th>
+											<th scope="col">Effect</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td>FORGED_COLOR_SCHEME</td>
+											<td>
+												Set to <code>light</code> or <code>dark</code> to stop Forged following your terminal.
+											</td>
+										</tr>
+										<tr>
+											<td>FORGED_ASCII=1</td>
+											<td>Draw with plain ASCII, for terminals without good Unicode support.</td>
+										</tr>
+										<tr>
+											<td>FORGED_ANIMATIONS=0</td>
+											<td>Turn animation off.</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</section>
 
-					<Section id="commands" title="Unified Call Stack">
-						<CodeBlock title="CLI Reference">
-							{
-								"# Lifecycle\nforged setup                     Bootstrap vault and daemon\nforged start / stop              Manage daemon service\nforged status                    Show daemon and key info\nforged doctor                    Diagnose common issues\nforged doctor --fix              Diagnose and auto-fix issues\nforged version                   Print version info\n\n# Keys\nforged generate [name]           Generate new Ed25519 key\nforged add <name> --file <path>  Import existing key\nforged list                      List all keys\nforged remove <name>             Delete a key\nforged export <name>             Output public key\nforged rename <old> <new>        Rename a key\n\n# Host Routing\nforged host <key> <patterns>     Map key to host patterns\nforged hosts                     List all host mappings\nforged unhost <key> <pattern>    Remove a host mapping\n\n# Git Signing\nforged signing [key]             Configure commit signing\nforged signing --off             Disable commit signing\n\n# Cloud Sync\nforged login                     Authenticate via browser\nforged sync                      Sync vault to cloud\nforged sync status               Show sync state\nforged logout                    Clear credentials\n\n# Maintenance\nforged enable / disable          Toggle SSH agent integration\nforged change-password           Change master password\nforged migrate --from <source>   Import from ssh/1password/agent\nforged benchmark                 Test Argon2id performance\nforged logs                      Tail daemon logs"
-							}
-						</CodeBlock>
-					</Section>
-				</main>
-			</div>
-
-			<Footer />
-		</div>
-	);
-}
-
-function Footer() {
-	return (
-		<footer className="border-[#27272a] border-t bg-black py-16">
-			<div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-6 px-6 sm:flex-row lg:px-16">
-				<div className="flex items-center gap-3">
-					<div className="flex h-6 w-6 items-center justify-center border border-[#27272a] bg-black">
-						<svg
-							aria-label="Forged logo"
-							className="text-white"
-							fill="none"
-							height="12"
-							role="img"
-							stroke="currentColor"
-							strokeWidth="2"
-							viewBox="0 0 24 24"
-							width="12"
-						>
-							<path d="M15 3h6v6" />
-							<path d="M10 14L21 3" />
-							<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-						</svg>
-					</div>
-					<span className="font-bold text-[#a1a1aa] text-[11px] uppercase tracking-widest">&copy; Forged Inc {new Date().getFullYear()}</span>
+						<section id="commands">
+							<h2>Commands</h2>
+							<div className="table-wrap">
+								<table>
+									<thead>
+										<tr>
+											<th scope="col">Command</th>
+											<th scope="col">What it does</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td>forged</td>
+											<td>Open Forged. Also repairs this machine's setup if something is off.</td>
+										</tr>
+										<tr>
+											<td>forged doctor</td>
+											<td>
+												Check this machine from the terminal. Add <code>--fix</code> to repair what it finds.
+											</td>
+										</tr>
+										<tr>
+											<td>forged logs</td>
+											<td>
+												Follow the logs. Takes <code>daemon</code>, <code>stderr</code> or <code>tui</code>.
+											</td>
+										</tr>
+										<tr>
+											<td>forged update</td>
+											<td>Update to the latest version.</td>
+										</tr>
+										<tr>
+											<td>forged version</td>
+											<td>Print the version.</td>
+										</tr>
+										<tr>
+											<td>forged daemon</td>
+											<td>Run the background service in the foreground, for debugging.</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<h3>If something looks wrong</h3>
+							<p>
+								Start with <code>forged doctor</code>. It shows which SSH agent your config points at and what needs repair. To switch to another tool,
+								turn off SSH integration in the SSH &amp; Git tab first. That removes only what Forged added and leaves the rest of <code>~/.ssh</code>{" "}
+								alone.
+							</p>
+							<p>
+								Still stuck? <a href={`${REPO}/issues`}>Open an issue on GitHub</a>.
+							</p>
+						</section>
+					</article>
 				</div>
-				<div className="flex items-center gap-10 text-[#a1a1aa] text-[11px] uppercase tracking-widest">
-					<a className="transition-colors hover:text-[#ea580c]" href="https://github.com/itzzritik/forged">
-						GitHub
-					</a>
-					<Link className="transition-colors hover:text-[#ea580c]" href="/docs">
-						Docs
-					</Link>
-					<Link className="transition-colors hover:text-[#ea580c]" href="/security">
-						Privacy
-					</Link>
-				</div>
 			</div>
-		</footer>
+			<Slab />
+		</Site>
 	);
 }
