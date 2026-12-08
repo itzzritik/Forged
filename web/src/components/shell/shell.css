@@ -246,28 +246,18 @@
 	.wordmark {
 		display: inline-flex;
 		font-family: var(--font-sans);
+		font-size: 68px;
 		font-weight: 800;
 		line-height: 1.1;
 		color: var(--foreground);
 		letter-spacing: -0.045em;
 	}
-	.wordmark[data-size="gate"] {
-		font-size: 68px;
-	}
-	.wordmark[data-size="bar"] {
-		font-size: 19px;
-		font-weight: 750;
-		color: var(--primary);
-		letter-spacing: -0.04em;
-	}
 	.wordmark > span {
 		display: inline-block;
-		animation: quench 850ms cubic-bezier(0.2, 0.7, 0.3, 1)
-			calc(var(--i) * 22ms) backwards;
-	}
-	.wordmark[data-size="gate"] > span {
 		text-shadow: 0 0 calc(6px + var(--heat, 0) * 30px)
 			rgb(var(--glow) / calc(0.12 + var(--heat, 0) * 0.6));
+		animation: quench 850ms cubic-bezier(0.2, 0.7, 0.3, 1)
+			calc(var(--i) * 22ms) backwards;
 	}
 	.wordmark.dim {
 		animation: dim 620ms ease-out;
@@ -354,7 +344,7 @@
 			gap: 24px;
 			margin-top: -60px;
 		}
-		.wordmark[data-size="gate"] {
+		.wordmark {
 			font-size: 52px;
 		}
 	}
@@ -497,7 +487,8 @@
 	.key-message[data-tone="danger"] .key-message-icon {
 		color: var(--destructive);
 	}
-	[data-boot] .top-bar > * {
+	/* The wordmark is left out: its own pass of heat is its entrance, and a fade over it would hide the front. */
+	[data-boot] .top-bar > :not(:first-child) {
 		animation: rise 380ms var(--ease-shell) backwards;
 	}
 	[data-boot] .top-bar > :nth-child(2) {

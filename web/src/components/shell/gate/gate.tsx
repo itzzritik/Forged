@@ -107,7 +107,7 @@ export function Gate({ email, leaving, onLeft, onReveal }: GateProps) {
 			<canvas aria-hidden className="gate-fire" ref={flames} />
 			<canvas aria-hidden className="gate-sparks" ref={embers} />
 			<div className="gate-stack" ref={stack}>
-				<Wordmark size="gate" />
+				<Wordmark />
 				{card}
 				<p className="gate-hint">Locks again after 4 hours of inactivity</p>
 			</div>

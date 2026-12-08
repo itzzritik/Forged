@@ -3,7 +3,7 @@
 import { SunMoonIcon } from "lucide-react";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Wordmark } from "../gate/wordmark";
+import { Logo } from "@/components/logo";
 import { PAGES } from "../nav";
 import { useSync } from "../sync";
 
@@ -27,7 +27,7 @@ export function TopBar({ index, onTheme }: { index: number; onTheme: () => void 
 	return (
 		<header className="top-bar">
 			<Link aria-label="Forged home" href="/dashboard">
-				<Wordmark size="bar" />
+				<Logo />
 			</Link>
 			<nav aria-label="Pages" className="tabs" ref={nav}>
 				{PAGES.map((page, i) => (

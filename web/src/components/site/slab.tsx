@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Gate } from "./gate";
-import { SyncLink } from "./header";
+import { DocsLabel, SyncLink } from "./header";
 import { Arrow, RailH } from "./kit";
 import { Lines } from "./motion";
 
@@ -20,7 +20,7 @@ export function Slab() {
 							<p className="slab-line">Forge your keys. Take them anywhere.</p>
 							<div className="slab-cta">
 								<Link className="btn" href="/docs">
-									Get started
+									<DocsLabel />
 									<Arrow />
 								</Link>
 								<SyncLink />

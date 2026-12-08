@@ -94,6 +94,9 @@ const MOODS = {
 export type Mood = keyof typeof MOODS;
 
 const FRAME_MS = 33;
+// Eight frames in a row slower than this and the sky stops moving.
+const SLOW_MS = 80;
+const SLOW_FRAMES = 8;
 const MAX_PIXELS = 600_000;
 
 // Compiles the shader and keeps the sky moving while it is on screen. Returns its cleanup.
@@ -136,9 +139,11 @@ function paint(canvas: HTMLCanvasElement, mood: Mood, seed: number) {
 	const uTime = uniform("uTime");
 	const uPtr = uniform("uPtr");
 
-	const still = reducedMotion();
+	let still = reducedMotion();
 	let frame = 0;
 	let last = 0;
+	let seen = 0;
+	let slow = 0;
 	let visible = false;
 	let pointer = 0;
 	let eased = 0;
@@ -162,6 +167,13 @@ function paint(canvas: HTMLCanvasElement, mood: Mood, seed: number) {
 		canvas.dataset.live = "";
 	};
 	const loop = (now: number) => {
+		// Without a GPU every frame is drawn on the main thread, and clicks wait seconds behind it. Such a device keeps the frame it has.
+		slow = now - seen > SLOW_MS ? slow + 1 : 0;
+		seen = now;
+		if (slow > SLOW_FRAMES) {
+			still = true;
+			return;
+		}
 		frame = requestAnimationFrame(loop);
 		if (now - last < FRAME_MS) return;
 		last = now;
