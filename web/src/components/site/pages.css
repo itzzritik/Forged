@@ -46,13 +46,11 @@
 	align-items: center;
 	padding: 0.72rem 0;
 	font-family: var(--label);
-	font-size: 0.78rem;
-	font-variation-settings: "wdth" 78;
-	font-weight: 500;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	color: var(--muted);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0;
 	text-decoration: none;
 	border-bottom: 1px solid var(--rule);
 	transition:
@@ -184,9 +182,9 @@
 	top: 0.32em;
 	left: 0;
 	font-family: var(--label);
-	font-size: 0.74rem;
-	font-weight: 500;
+	font-size: 0.8125rem;
 	color: var(--ember-ink);
+	-webkit-text-stroke: var(--label-stroke);
 	content: counter(step, decimal-leading-zero);
 }
 
@@ -198,7 +196,7 @@
 	font-size: 13.5px;
 	line-height: 1.65;
 	color: #ecebe9;
-	background: #121211;
+	background: var(--term-bg);
 	border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
 }
 .term-bar {
@@ -208,18 +206,18 @@
 	justify-content: space-between;
 	padding: 0.5rem 0.5rem 0.5rem 1.1rem;
 	font-family: var(--label);
-	font-size: 0.72rem;
-	font-variation-settings: "wdth" 78;
-	font-stretch: 78%;
-	color: #8e8e8b;
+	font-size: 0.875rem;
+	color: var(--term-muted);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.08em;
-	background: #1b1b1a;
+	letter-spacing: 0.02em;
+	background: var(--term-bar);
 	border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
 .term-bar button {
-	min-width: 6.2em;
-	padding: 0.38rem 0.75rem;
+	box-sizing: content-box;
+	min-width: calc(6ch + 0.12em);
+	padding: 0.3rem 0.875rem;
 	font: inherit;
 	color: #9c9b98;
 	text-transform: inherit;
@@ -316,14 +314,12 @@
 .doc th {
 	padding: 0 1.5rem 0.7rem 0;
 	font-family: var(--label);
-	font-size: 0.74rem;
-	font-variation-settings: "wdth" 78;
-	font-weight: 500;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	color: var(--muted);
+	-webkit-text-stroke: var(--label-stroke);
 	text-align: left;
 	text-transform: uppercase;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.04em;
 	border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
 }
 .doc td {
@@ -405,12 +401,11 @@
 }
 .chain dt {
 	font-family: var(--label);
-	font-size: 0.7rem;
-	font-variation-settings: "wdth" 78;
-	font-stretch: 78%;
+	font-size: 0.8125rem;
 	color: var(--muted);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.02em;
 }
 .chain dd {
 	margin: 0.25rem 0 0;
@@ -536,27 +531,27 @@
 	font-size: 13.5px;
 	line-height: 1.6;
 	color: #ecebe9;
-	background: #121211;
+	background: var(--term-bg);
 	border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
 }
 .ledger-bar {
 	display: flex;
 	gap: 8px;
 	align-items: center;
-	padding: 13px 18px;
-	background: #1b1b1a;
+	padding: 14px 18px;
+	background: var(--term-bar);
 	border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
 .ledger-bar i {
 	width: 11px;
 	height: 11px;
-	background: #4d4d4b;
+	background: var(--term-soft);
 	border-radius: 50%;
 }
 .ledger-bar span {
 	flex: 1;
 	padding-right: 49px;
-	color: #6a6a68;
+	color: var(--term-soft);
 	text-align: center;
 	letter-spacing: 0.06em;
 }
@@ -572,13 +567,11 @@
 	align-items: center;
 	margin: 0 0 0.9rem;
 	font-family: var(--label);
-	font-size: 0.72rem;
-	font-variation-settings: "wdth" 78;
-	font-weight: 500;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	color: #9c9b98;
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.02em;
 }
 .ledger h3::before {
 	width: 8px;

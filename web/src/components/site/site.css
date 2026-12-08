@@ -21,6 +21,10 @@
 	--grain-dose: 0.05;
 	--mark-dose: 17%;
 	--menu-bg: #202020;
+	--term-bg: #1e1e1e;
+	--term-bar: #232323;
+	--term-muted: #8e8e8b;
+	--term-soft: #565655;
 	--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.2' intercept='-.6'/%3E%3CfeFuncG type='linear' slope='2.2' intercept='-.6'/%3E%3CfeFuncB type='linear' slope='2.2' intercept='-.6'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 	color-scheme: light;
 	scroll-padding-top: 88px;
@@ -43,6 +47,10 @@
 	--bad: #ff6b6b;
 	--grain-dose: 0.09;
 	--mark-dose: 19%;
+	--term-bg: #090909;
+	--term-bar: #0d0d0d;
+	--term-muted: #82827f;
+	--term-soft: #4a4a49;
 	color-scheme: dark;
 }
 :root:has(.lp) body {
@@ -85,7 +93,7 @@
 	--frame: 1536px;
 	--gutter: clamp(1.375rem, 4.375vw, 3.5rem);
 	--inset: 2rem;
-	--header-h: 65px;
+	--header-h: 67px;
 	--out: cubic-bezier(0.16, 1, 0.3, 1);
 	--x-l0: calc(50% - min(50%, var(--frame) / 2));
 	--x-l1: calc(var(--x-l0) + var(--gutter));
@@ -95,6 +103,8 @@
 		var(--font-display), "Archivo", "Helvetica Neue", Arial, sans-serif;
 	--text: var(--font-prose), "Host Grotesk", system-ui, sans-serif;
 	--label: var(--font-label), ui-monospace, SFMono-Regular, Menlo, monospace;
+	/* The label face ships in one light weight; a hairline stroke brings it up to the weight the design was drawn for. */
+	--label-stroke: 0.3px;
 	--code:
 		var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -103,6 +113,8 @@
 	font-family: var(--text);
 	font-weight: 500;
 	-webkit-font-smoothing: antialiased;
+	/* The label face has one weight: bold must not be faked on it. */
+	font-synthesis-weight: none;
 	color: var(--ink);
 	background: var(--paper);
 }
@@ -255,8 +267,8 @@
 	text-transform: uppercase;
 }
 .lp-h1 {
-	font-size: clamp(2.05rem, 5.35vw, 5.0625rem);
-	line-height: 0.92;
+	font-size: clamp(44px, 5.6vw, 81px);
+	line-height: 0.916;
 	letter-spacing: -0.0235em;
 }
 .lp-h1 .line {
@@ -264,7 +276,7 @@
 }
 .lp-h2 {
 	max-width: 15ch;
-	font-size: clamp(2rem, 4.3vw, 3.75rem);
+	font-size: clamp(36px, 4.4vw, 60px);
 	line-height: 0.94;
 	letter-spacing: -0.03em;
 	text-wrap: balance;
@@ -275,7 +287,7 @@
 .lp-h3 {
 	margin: 0;
 	font-family: var(--display);
-	font-size: clamp(1.75rem, 2.9vw, 2.5rem);
+	font-size: clamp(28px, 3vw, 40px);
 	font-weight: 500;
 	line-height: 0.98;
 	color: var(--ink);
@@ -290,14 +302,12 @@
 }
 .lp-label {
 	font-family: var(--label);
-	font-size: 0.78rem;
-	font-variation-settings: "wdth" 78;
-	font-weight: 500;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	line-height: 1.5;
 	color: var(--muted);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.09em;
+	letter-spacing: 0.03em;
 }
 .lp-kicker {
 	margin: 0 0 0.9rem;
@@ -370,14 +380,12 @@
 	align-items: center;
 	padding: 14px 26px;
 	font-family: var(--label);
-	font-size: 0.8rem;
-	font-variation-settings: "wdth" 78;
-	font-weight: 700;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	line-height: 1.5;
 	color: var(--on-ink);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0;
 	white-space: nowrap;
 	text-decoration: none;
 	cursor: pointer;
@@ -424,7 +432,6 @@
 	transform: translate(1px, -1px);
 }
 .btn[data-kind="outline"] {
-	font-weight: 500;
 	color: var(--ink);
 	background: transparent;
 	border-color: color-mix(in srgb, var(--fg) 10%, transparent);
@@ -566,13 +573,11 @@
 	align-items: center;
 	padding: 0.5rem 0.5rem 0.5rem 1.125rem;
 	font-family: var(--label);
-	font-size: 0.8rem;
-	font-variation-settings: "wdth" 78;
-	font-weight: 500;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	color: var(--ink);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0;
 	white-space: nowrap;
 	text-decoration: none;
 }
@@ -867,12 +872,11 @@
 }
 .menu-label {
 	font-family: var(--label);
-	font-size: 0.8rem;
-	font-variation-settings: "wdth" 78;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	color: var(--menu-meta);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.14em;
+	letter-spacing: 0.08em;
 }
 .menu-sub {
 	margin-bottom: 0.625rem;
@@ -1030,7 +1034,7 @@
 .menu-entry .menu-label {
 	display: block;
 	margin-top: 0.375rem;
-	letter-spacing: 0.06em;
+	letter-spacing: 0;
 }
 .menu-cta {
 	display: inline-block;
@@ -1080,12 +1084,11 @@
 	min-height: 2.75rem;
 	padding: 0.625rem 0.875rem;
 	font-family: var(--label);
-	font-size: 0.8rem;
-	font-variation-settings: "wdth" 78;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	color: var(--menu-soft);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0;
 	white-space: nowrap;
 	text-decoration: none;
 	cursor: pointer;
@@ -1167,13 +1170,11 @@
 	padding-block: 12px;
 	margin: 0 0 clamp(32px, 4vw, 48px);
 	font-family: var(--label);
-	font-size: 0.8rem;
-	font-variation-settings: "wdth" 78;
-	font-weight: 700;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	color: var(--muted);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.02em;
 	background:
 		repeating-linear-gradient(
 			90deg,
@@ -1324,17 +1325,25 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 }
 .hero .strip {
 	padding-block: 0;
-	margin-bottom: 1.4rem;
-	font-weight: 500;
+	margin-bottom: 1.375rem;
 	background: none;
 }
 .hero .strip-label {
-	gap: 12px;
+	gap: 0.625rem;
 	color: var(--muted);
-	letter-spacing: 0.2em;
+	letter-spacing: 0.08em;
 }
 .hero .strip-label::before {
+	width: 0.5625rem;
+	height: 0.5625rem;
 	background: var(--ember);
+}
+.hero:not([data-page]) > .lp-frame {
+	container-type: inline-size;
+}
+.hero:not([data-page]) .lp-h1 {
+	font-size: clamp(2rem, 5.4cqw, 81px);
+	word-spacing: 0.08em;
 }
 .hero-sub {
 	margin: 1.75rem 0 0;
@@ -1357,15 +1366,16 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 	align-items: stretch;
 	font-family: var(--code);
 	font-size: 0.875rem;
+	line-height: 1.5;
 	color: var(--ink);
 	background: var(--surface);
-	border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+	border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
 }
 .install code {
 	display: inline-flex;
 	gap: 1ch;
 	align-items: center;
-	padding: 0 16px;
+	padding: 14px 20px;
 	font-family: inherit;
 }
 .install code i {
@@ -1374,20 +1384,21 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 	user-select: none;
 }
 .install button {
+	box-sizing: content-box;
 	display: inline-flex;
-	gap: 8px;
 	align-items: center;
-	min-width: 7.2em;
-	padding: 0 14px;
+	justify-content: center;
+	/* Wide enough for "Copied", so the chip never changes size. */
+	min-width: calc(6ch + 0.12em);
+	padding: 14px 20px;
 	font-family: var(--label);
-	font-size: 0.72rem;
-	font-variation-settings: "wdth" 78;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	color: var(--muted);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.02em;
 	cursor: pointer;
-	border-left: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+	border-left: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
 	transition:
 		color 0.2s,
 		background-color 0.2s;
@@ -1553,7 +1564,7 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 .modebar {
 	display: flex;
 	gap: 14px;
-	align-items: stretch;
+	align-items: center;
 	min-width: 0;
 	margin-bottom: 10px;
 }
@@ -1562,22 +1573,20 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 	flex-shrink: 0;
 	gap: 2px;
 	padding: 3px;
-	background: rgb(30 30 30 / 0.92);
+	background: color-mix(in srgb, var(--term-bg) 92%, transparent);
 	border: 1px solid rgb(255 255 255 / 0.14);
 }
 .mode {
 	display: inline-flex;
-	gap: 8px;
+	gap: 7px;
 	align-items: center;
 	padding: 7px 14px;
 	font-family: var(--label);
-	font-size: 0.76rem;
-	font-variation-settings: "wdth" 78;
-	font-weight: 700;
-	font-stretch: 78%;
-	color: #8e8e8b;
+	font-size: 0.875rem;
+	color: var(--term-muted);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.12em;
+	letter-spacing: 0.06em;
 	white-space: nowrap;
 	cursor: pointer;
 	transition:
@@ -1596,6 +1605,12 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 }
 .mode[aria-pressed="true"] {
 	color: #f2f2f0;
+	background: rgb(255 255 255 / 0.07);
+}
+.mode[data-playing] {
+	color: #f2f2f0;
+}
+.mode[data-playing]:only-child {
 	background: rgb(255 255 255 / 0.07);
 }
 .mode[aria-pressed="true"]::before,
@@ -1624,35 +1639,42 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 .hint {
 	display: flex;
 	align-items: center;
+	align-self: stretch;
 	min-width: 0;
-	padding: 0 14px;
+	padding: 10px 12px;
 	margin: 0;
 	font-size: 0.875rem;
 	line-height: 1.4;
 	color: #cfcfcb;
-	background: rgb(30 30 30 / 0.92);
+	background: color-mix(in srgb, var(--term-bg) 92%, transparent);
 	border: 1px solid rgb(255 255 255 / 0.14);
+}
+/* On the dark page the hint is plain text over the sky. */
+:root.dark .hint {
+	padding: 0;
+	background: none;
+	border: 0;
 }
 
 /* ---------- terminal window ---------- */
 
 .win {
-	--t-bg: #121211;
+	--t-bg: var(--term-bg);
 	--t-text: #ecebe9;
 	--t-muted: #9c9b98;
 	--t-faint: #605f5c;
-	--t-line: #333333;
-	--t-focus: #555452;
-	--t-rule: #242423;
-	--t-surface: #1a1a1a;
-	--t-cap: #2a2a2a;
-	--t-code: #1a1a19;
+	--t-line: color-mix(in srgb, #fff 14%, var(--t-bg));
+	--t-focus: color-mix(in srgb, #fff 28%, var(--t-bg));
+	--t-rule: color-mix(in srgb, #fff 7.5%, var(--t-bg));
+	--t-surface: color-mix(in srgb, #fff 3.5%, var(--t-bg));
+	--t-cap: color-mix(in srgb, #fff 10%, var(--t-bg));
+	--t-code: color-mix(in srgb, #fff 3.5%, var(--t-bg));
 	--t-good: #7cc98a;
 	--t-warn: #f5b841;
 	--t-danger: #f0503c;
 	--t-steel: #8fb0d0;
 	--t-accent: #ff7a1a;
-	--t-sel: #35200f;
+	--t-sel: color-mix(in srgb, #ff6901 15%, var(--t-bg));
 	--row: 1.5em;
 
 	position: relative;
@@ -1677,15 +1699,15 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 	flex-shrink: 0;
 	gap: 8px;
 	align-items: center;
-	padding: 13px 18px;
-	background: #1b1b1a;
+	padding: 14px 18px;
+	background: var(--term-bar);
 	border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
 .win-bar i {
 	flex-shrink: 0;
 	width: 11px;
 	height: 11px;
-	background: #4d4d4b;
+	background: var(--term-soft);
 	border-radius: 50%;
 }
 .win-title {
@@ -1693,8 +1715,9 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 	padding-right: 49px;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	font-size: 13px;
-	color: #6a6a68;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--term-soft);
 	text-align: center;
 	letter-spacing: 0.06em;
 	white-space: nowrap;
@@ -1725,17 +1748,16 @@ html:not(.lp-js) .strip[data-accent] .strip-label,
 	flex-shrink: 0;
 	gap: 1rem;
 	justify-content: space-between;
-	padding: 12px 16px 4px;
+	padding: 10px 16px 6px;
 	font-family: var(--label);
-	font-size: 0.72rem;
-	font-variation-settings: "wdth" 78;
-	font-stretch: 78%;
-	color: #5c5c5a;
+	font-size: 0.875rem;
+	color: var(--term-soft);
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.14em;
+	letter-spacing: 0.08em;
 }
 .pane-head b {
-	font-weight: 500;
+	font-weight: inherit;
 	transition: color 0.3s;
 }
 .pane-head b[data-tone="bad"] {
@@ -2538,13 +2560,12 @@ button.t-row:not([data-sel]):hover {
 	gap: 0.35rem;
 	padding: 1rem 1rem 1.15rem;
 	font-family: var(--label);
-	font-size: 0.76rem;
-	font-variation-settings: "wdth" 78;
-	font-stretch: 78%;
+	font-size: 0.875rem;
 	color: var(--muted);
+	-webkit-text-stroke: var(--label-stroke);
 	text-align: left;
 	text-transform: uppercase;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.02em;
 	cursor: pointer;
 	transition:
 		color 0.2s,
@@ -2641,12 +2662,10 @@ button.t-row:not([data-sel]):hover {
 .cmp td:first-child b {
 	display: block;
 	font-family: var(--label);
-	font-size: 0.78rem;
-	font-variation-settings: "wdth" 78;
-	font-weight: 700;
-	font-stretch: 78%;
+	font-size: 0.875rem;
+	-webkit-text-stroke: var(--label-stroke);
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0;
 }
 .cmp td:first-child span {
 	font-size: 0.925rem;
@@ -3128,8 +3147,9 @@ button.t-row:not([data-sel]):hover {
 		display: inline;
 	}
 	.lp-h1,
-	.lp-h2 {
-		line-height: 1;
+	.lp-h2,
+	.lp-h3 {
+		line-height: 1.3;
 	}
 	.hero-sub span {
 		display: inline;
@@ -3192,7 +3212,11 @@ button.t-row:not([data-sel]):hover {
 		flex-wrap: wrap;
 	}
 	.mode {
-		padding: 7px 10px;
+		padding: 7px 11px;
+	}
+	.pane-head {
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
 	}
 }
 
