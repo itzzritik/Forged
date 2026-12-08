@@ -561,10 +561,6 @@
 	justify-self: start;
 	color: var(--ink);
 }
-.lp-logo svg {
-	width: auto;
-	height: 19px;
-}
 .lp-nav {
 	display: flex;
 	align-items: center;
@@ -2981,6 +2977,10 @@ button.t-row:not([data-sel]):hover {
 	position: relative;
 	padding-block: clamp(4rem, 7vw, 6.25rem) 2.5rem;
 	background: var(--paper-2);
+}
+/* The footer's logo is a long scroll away: its heat waits until it is on screen. */
+.lp-js .lp-foot .lp-logo:not([data-shown]) {
+	--logo-play: paused;
 }
 .foot-grid {
 	display: grid;

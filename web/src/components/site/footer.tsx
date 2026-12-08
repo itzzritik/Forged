@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "../logo";
 import { REPO } from "./data";
 import { Wordmark } from "./kit";
 
@@ -43,8 +44,8 @@ export function Footer() {
 			<div className="lp-frame">
 				<div className="foot-grid">
 					<div>
-						<Link className="lp-logo" href="/">
-							<Wordmark label="Forged" />
+						<Link className="lp-logo" data-io href="/">
+							<Logo />
 						</Link>
 						<p>SSH keys, encrypted, on every machine you use.</p>
 						<span className="lp-label">Open source under the MIT licence</span>

@@ -19,11 +19,16 @@ const SHAPE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_COLS}
 const STYLE = { "--logo-mask": `url("data:image/svg+xml,${encodeURIComponent(SHAPE)}")`, aspectRatio: `${MARK_COLS} / 6` } as CSSProperties;
 
 // The wordmark, the same on the site and the dashboard: the terminal's letters, lit by a pass of heat from the left,
-// then covered by a strip in the surrounding text colour, so the mark ends in that colour.
+// then covered by a strip in the surrounding text colour, so the mark ends in that colour with a glow dying behind it.
 // The letters are a mask, and the colour is a strip sliding behind them (see logo.css for why).
 export function Logo() {
 	return (
 		<span aria-label="Forged" className="logo" role="img" style={STYLE}>
+			<span className="logo-halo">
+				<span className="logo-shape">
+					<i />
+				</span>
+			</span>
 			<span className="logo-glow">
 				<span className="logo-shape">
 					<i />
