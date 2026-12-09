@@ -97,7 +97,7 @@ export function VaultDemo() {
 
 	return (
 		<div className="desk" data-io data-pad="wide" data-rise ref={ref}>
-			<Backdrop mood="ember" seed={2.1} />
+			<Backdrop sky="vault" />
 			<Win label="Interactive preview of the Forged Keys screen. Pick a key to inspect it." title="forged · keys">
 				<Tui
 					dim={modal !== "closed"}

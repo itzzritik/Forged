@@ -67,7 +67,7 @@ export function SigningDemo() {
 
 	return (
 		<div className="desk" data-io data-rise ref={ref}>
-			<Backdrop mood="violet" seed={7.9} />
+			<Backdrop sky="signing" />
 			<div className="modebar">
 				<div className="modes">
 					<button className="mode" data-playing={playing ? "" : undefined} data-replay disabled={playing} onClick={() => setTake((n) => n + 1)} type="button">

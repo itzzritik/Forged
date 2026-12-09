@@ -89,7 +89,7 @@ export function HeroDemo() {
 
 	return (
 		<div className="desk" data-anim style={{ "--d": "500ms", "--t": "0.8s" } as CSSProperties}>
-			<Backdrop mood="dusk" seed={0.3} />
+			<Backdrop sky="hero" />
 			<div className="modebar">
 				<div className="modes">
 					<button className="mode" data-playing={playing ? "" : undefined} data-replay disabled={playing} onClick={() => setTake((n) => n + 1)} type="button">
