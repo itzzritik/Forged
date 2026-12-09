@@ -1,97 +1,28 @@
 "use client";
 
+import { getImageProps, type StaticImageData } from "next/image";
 import { useEffect, useRef } from "react";
 import { reducedMotion } from "./motion";
+import { FRAG, hex, MOODS, type Mood, SKIES, type Sky, START, VERT } from "./sky";
+import agentNarrow from "./sky/agent-narrow.webp";
+import agentWide from "./sky/agent-wide.webp";
+import heroNarrow from "./sky/hero-narrow.webp";
+import heroWide from "./sky/hero-wide.webp";
+import signingNarrow from "./sky/signing-narrow.webp";
+import signingWide from "./sky/signing-wide.webp";
+import syncNarrow from "./sky/sync-narrow.webp";
+import syncWide from "./sky/sync-wide.webp";
+import vaultNarrow from "./sky/vault-narrow.webp";
+import vaultWide from "./sky/vault-wide.webp";
 
-// A forge-coloured dusk: drifting cloud deck lit from below, a low sun and three ridgelines.
-// Drawn in one fragment shader so there is no photo to ship and the sky can move.
-const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-
-const FRAG = `
-precision highp float;
-uniform vec2 uRes;
-uniform float uTime;
-uniform float uSeed;
-uniform vec2 uPtr;
-uniform vec3 uTop;
-uniform vec3 uMid;
-uniform vec3 uLow;
-uniform vec3 uSun;
-uniform vec3 uRidge;
-
-float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
-	return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}
-float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec2(13.7,7.1);a*=.5;}return s;}
-float ridge(float x,float f,float s){return fbm(vec2(x*f+s,s*1.7))+.35*noise(vec2(x*f*.31+s*2.,3.))-.17;}
-
-void main(){
-	vec2 uv=gl_FragCoord.xy/uRes;
-	float asp=uRes.x/uRes.y;
-	vec2 p=vec2(uv.x*asp,uv.y);
-	float px=1.5/uRes.y;
-	float hz=.3;
-
-	float t=smoothstep(hz-.06,1.,uv.y);
-	vec3 sky=mix(uLow,uMid,smoothstep(0.,.42,t));
-	sky=mix(sky,uTop,smoothstep(.34,1.,t));
-
-	vec2 sunP=vec2(asp*.7,hz+.015);
-	float sd=length((p-sunP)*vec2(1.,1.7));
-	sky+=uSun*(.5*exp(-sd*3.4)+.22*exp(-sd*1.15));
-
-	vec2 cp=vec2(p.x*1.05+uTime*.011+uSeed,(uv.y-hz)*3.4);
-	float warp=fbm(cp*1.3+vec2(0.,uTime*.004));
-	float c=fbm(cp*vec2(1.,2.)+warp*1.35);
-	float cover=smoothstep(.46,.76,c)*smoothstep(hz+.01,hz+.2,uv.y);
-	float lit=mix(.42,1.,smoothstep(1.,.25,uv.y));
-	vec3 warm=mix(uSun,vec3(1.,.63,.56),.4);
-	vec3 shade=uTop*.5+vec3(.07,.05,.09);
-	vec3 cloud=mix(shade,warm,lit*(.5+.5*smoothstep(.56,.88,c)));
-	sky=mix(sky,cloud,cover*.88);
-
-	vec2 hp=vec2(p.x*1.5-uv.y*.55-uTime*.006+uSeed*3.,uv.y*6.5);
-	float cirrus=fbm(hp+1.6*fbm(hp*.6+19.));
-	float high=smoothstep(.5,.82,cirrus)*smoothstep(hz+.2,.8,uv.y);
-	sky=mix(sky,mix(uSun,vec3(1.,.8,.66),.5),high*.7);
-
-	vec3 col=sky;
-	vec3 haze=mix(uLow,uMid,.45);
-	float glow=exp(-abs(p.x-sunP.x)*1.3);
-
-	float h1=hz+.05+.13*(ridge(p.x+uPtr.x*.004,1.3,uSeed+3.)-.5);
-	float m1=smoothstep(h1+px,h1-px,uv.y);
-	col=mix(col,mix(uRidge,haze,.62),m1);
-
-	float h2=hz-.035+.17*(ridge(p.x+uPtr.x*.009,2.1,uSeed+11.)-.5);
-	float m2=smoothstep(h2+px,h2-px,uv.y);
-	vec3 r2=mix(uRidge,haze,.3)+uSun*.3*glow*smoothstep(h2-.03,h2,uv.y);
-	col=mix(col,r2,m2);
-
-	float h3=hz-.13+.2*(ridge(p.x+uPtr.x*.018,3.3,uSeed+23.)-.5)+.02*noise(vec2(p.x*38.,2.));
-	float m3=smoothstep(h3+px,h3-px,uv.y);
-	float scrub=fbm(vec2(p.x*24.,uv.y*60.));
-	vec3 r3=uRidge*(.55+.6*scrub)+uSun*.22*glow*smoothstep(h3-.025,h3,uv.y);
-	r3+=uSun*.1*smoothstep(.62,.8,scrub)*smoothstep(0.,h3,uv.y);
-	col=mix(col,r3,m3);
-
-	col*=1.-.32*pow(length((uv-.5)*vec2(1.,1.25)),2.2);
-	col+=(hash(gl_FragCoord.xy+uTime)-.5)*.035;
-	gl_FragColor=vec4(col,1.);
-}`;
-
-type Rgb = [number, number, number];
-const hex = (value: string): Rgb => [1, 3, 5].map((i) => Number.parseInt(value.slice(i, i + 2), 16) / 255) as Rgb;
-
-const MOODS = {
-	dusk: { top: "#34448c", mid: "#c05f8e", low: "#ffb072", sun: "#ff8a3c", ridge: "#2b1a2c" },
-	ember: { top: "#1c2048", mid: "#8a3260", low: "#ff8040", sun: "#ff5a1f", ridge: "#1b0f18" },
-	dawn: { top: "#5f7fc8", mid: "#e89aa2", low: "#ffd5a0", sun: "#ffb866", ridge: "#35263a" },
-	violet: { top: "#2b2a68", mid: "#9a4d9c", low: "#ff9c7c", sun: "#ff6f5e", ridge: "#1f142a" },
-	steel: { top: "#1f2d48", mid: "#4f6c90", low: "#d9b99c", sun: "#ffa868", ridge: "#131a24" },
+// Each sky's first frame, shipped as a picture so it is there with the page; the live sky then takes over from it.
+const STILL: Record<Sky, { narrow: StaticImageData; wide: StaticImageData }> = {
+	agent: { narrow: agentNarrow, wide: agentWide },
+	hero: { narrow: heroNarrow, wide: heroWide },
+	signing: { narrow: signingNarrow, wide: signingWide },
+	sync: { narrow: syncNarrow, wide: syncWide },
+	vault: { narrow: vaultNarrow, wide: vaultWide },
 };
-
-export type Mood = keyof typeof MOODS;
 
 const FRAME_MS = 33;
 // Eight frames in a row slower than this and the sky stops moving.
@@ -114,7 +45,7 @@ function paint(canvas: HTMLCanvasElement, mood: Mood, seed: number) {
 	gl.attachShader(program, compile(gl.VERTEX_SHADER, VERT));
 	gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAG));
 	gl.linkProgram(program);
-	// Without a working program the CSS gradient behind the canvas stays visible.
+	// Without a working program the still stays as the sky.
 	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
 		canvas.style.display = "none";
 		return;
@@ -135,11 +66,13 @@ function paint(canvas: HTMLCanvasElement, mood: Mood, seed: number) {
 	gl.uniform3fv(uniform("uSun"), hex(palette.sun));
 	gl.uniform3fv(uniform("uRidge"), hex(palette.ridge));
 	gl.uniform1f(uniform("uSeed"), seed);
+	gl.uniform1f(uniform("uGrain"), 1);
 	const uRes = uniform("uRes");
 	const uTime = uniform("uTime");
 	const uPtr = uniform("uPtr");
 
-	let still = reducedMotion();
+	let still = false;
+	const begin = performance.now();
 	let frame = 0;
 	let last = 0;
 	let seen = 0;
@@ -150,7 +83,7 @@ function paint(canvas: HTMLCanvasElement, mood: Mood, seed: number) {
 
 	const draw = (now: number) => {
 		eased += (pointer - eased) * 0.06;
-		gl.uniform1f(uTime, still ? 40 : now / 1000 + seed * 20);
+		gl.uniform1f(uTime, still ? START : START + (now - begin) / 1000);
 		gl.uniform2f(uPtr, eased, 0);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 	};
@@ -192,7 +125,7 @@ function paint(canvas: HTMLCanvasElement, mood: Mood, seed: number) {
 		if (visible && !still) frame = requestAnimationFrame(loop);
 	});
 	io.observe(canvas);
-	const host = canvas.parentElement;
+	const host = canvas.closest<HTMLElement>(".desk");
 	host?.addEventListener("pointermove", onMove);
 
 	return () => {
@@ -204,12 +137,14 @@ function paint(canvas: HTMLCanvasElement, mood: Mood, seed: number) {
 	};
 }
 
-export function Backdrop({ mood = "dusk", seed = 0 }: { mood?: Mood; seed?: number }) {
+export function Backdrop({ sky }: { sky: Sky }) {
 	const ref = useRef<HTMLCanvasElement>(null);
+	const { mood, seed } = SKIES[sky];
 
 	useEffect(() => {
 		const canvas = ref.current;
-		if (!canvas) return;
+		// With reduced motion the still is the sky: there is nothing to animate.
+		if (!canvas || reducedMotion()) return;
 		let dead = false;
 		let stop: (() => void) | undefined;
 		// Compiling the shader blocks the main thread, so each sky waits until it is about to be seen,
@@ -233,5 +168,17 @@ export function Backdrop({ mood = "dusk", seed = 0 }: { mood?: Mood; seed?: numb
 		};
 	}, [mood, seed]);
 
-	return <canvas aria-hidden="true" className="backdrop" ref={ref} tabIndex={-1} />;
+	const { narrow, wide } = STILL[sky];
+	// Every still loads with the page, so a jump from the header lands on a sky that is already there; the hero's goes first.
+	const { props: still } = getImageProps({ alt: "", fetchPriority: sky === "hero" ? "high" : "low", loading: "eager", src: wide, unoptimized: true });
+
+	return (
+		<div aria-hidden="true" className="backdrop">
+			<picture>
+				<source media="(max-width: 640px)" srcSet={narrow.src} />
+				<img {...still} alt="" height={still.height} width={still.width} />
+			</picture>
+			<canvas ref={ref} tabIndex={-1} />
+		</div>
+	);
 }

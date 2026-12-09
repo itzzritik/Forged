@@ -108,7 +108,7 @@ export function AgentDemo() {
 
 	return (
 		<div className="desk" data-io data-rise ref={ref}>
-			<Backdrop mood="dawn" seed={4.7} />
+			<Backdrop sky="agent" />
 			<div className="modebar">
 				<div className="modes">
 					<button aria-pressed={mode === "with"} className="mode" onClick={() => pick("with")} type="button">
